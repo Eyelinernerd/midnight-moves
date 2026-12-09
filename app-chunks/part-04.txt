@@ -1,0 +1,188 @@
+; head.setAttribute('cy',p.head[1]);
+      // Tiny face mark, deliberately abstract and non-gory.
+      face.setAttribute('d', `M${p.head[0]-4} ${p.head[1]+2}q2 2 4 0m2 0q2 2 4 0`);
+      joints.forEach(({node,key,i}) => { node.setAttribute('cx',p[key][i][0]); node.setAttribute('cy',p[key][i][1]); });
+    }
+
+    const frames = frameSets[id];
+    let raf = 0, stopped = false, startAt = 0;
+    const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)');
+    const segmentMs = id === 'catcow' || id === 'childpose' ? 1900 : 1350;
+    function tick(now) {
+      if (stopped) return;
+      if (reduced && reduced.matches) { draw(frames[Math.floor(frames.length/2)]); raf = 0; return; }
+      if (!startAt) startAt = now;
+      const total = segmentMs * frames.length;
+      const t = ((now - startAt) % total) / segmentMs;
+      const index = Math.floor(t), local = t - index;
+      const eased = (1 - Math.cos(Math.PI * local)) / 2;
+      draw(interpolate(frames[index], frames[(index+1)%frames.length], eased));
+      raf = global.requestAnimationFrame(tick);
+    }
+    draw(reduced && reduced.matches ? frames[Math.floor(frames.length/2)] : frames[0]);
+    if (!(reduced && reduced.matches)) raf = global.requestAnimationFrame(tick);
+    const cleanup = () => { stopped = true; if (raf) global.cancelAnimationFrame(raf); if (instances.get(container) === cleanup) instances.delete(container); };
+    instances.set(container, cleanup);
+    return cleanup;
+  }
+
+  global.SpookyDemos = Object.freeze({ render, exerciseIds: Object.freeze(Object.keys(frameSets)) });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+;
+
+/*
+ * Midnight Moves optional end-of-timer sounds.
+ *
+ * Integration (keep this file separate from the existing HTML):
+ * 1. Load this file before the app's main script, or paste its contents before
+ *    that script. It exposes window.MidnightAudio; CommonJS exports the factory
+ *    for the dependency-free Node tests.
+ * 2. In the Start click handler, call MidnightAudio.unlockFromGesture() directly
+ *    (do not await it before doing normal timer setup). Call it again directly
+ *    inside the Resume click handler. These calls must remain in the user's
+ *    click gesture so Android Chrome can allow audio playback.
+ * 3. Call timedStepEnded() ONLY in the existing deadline-expiry branch, for the
+ *    step that actually expired, when it was timed (not manual), and not when
+ *    the user pressed Next. This one short cue covers both exercise and rest
+ *    steps. On a naturally expired final timed step, call workoutFinished()
+ *    instead of timedStepEnded() so the final cue is distinct, not doubled.
+ * 4. Call workoutFinished() for other genuine completion paths only when they
+ *    are not a manual skip/leave. The current UI's Next button advances manual
+ *    and timed steps alike; do not attach audio to that click. If the last step
+ *    is manual, there is no timer reaching zero, so it should remain silent
+ *    unless the app later adds a separate, unambiguous Finish action.
+ * 5. Do not call any audio method from leave, pause, or skip handlers. This
+ *    helper never owns or changes the workout timer, visibility behavior, or
+ *    background execution policy. A suspended/blocked audio context is skipped
+ *    rather than resumed from a timer callback.
+ *
+ * If Web Audio is absent or blocked, calls safely do nothing (silent fallback).
+ * There is deliberately no remote/audio-file dependency or vibration substitute.
+ */
+(function (root, makeApi) {
+  'use strict';
+  const api = makeApi;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.MidnightAudio = api.create(root);
+})(typeof globalThis !== 'undefined' ? globalThis : this, (function () {
+  'use strict';
+
+  function create(host) {
+    host = host || {};
+    let context = null;
+    let disposed = false;
+    let resumePending = null;
+    const Context = host.AudioContext || host.webkitAudioContext;
+
+    function getContext() {
+      if (disposed || !Context) return null;
+      if (!context) {
+        try { context = new Context(); }
+        catch (_) { context = null; }
+      }
+      return context;
+    }
+
+    // Invoke synchronously from a Start/Resume user click. Never make timer
+    // setup wait for this promise; a rejection simply leaves audio unavailable.
+    function unlockFromGesture() {
+      const ctx = getContext();
+      if (!ctx) return Promise.resolve(false);
+      if (ctx.state === 'running') return Promise.resolve(true);
+      if (resumePending) return resumePending;
+      try {
+        if (typeof ctx.resume !== 'function') return Promise.resolve(false);
+        const result = ctx.resume();
+        resumePending = Promise.resolve(result).then(function () {
+          resumePending = null;
+          return !disposed && !!context && context.state === 'running';
+        }, function () {
+          resumePending = null;
+          return false;
+        });
+        return resumePending;
+      } catch (_) {
+        resumePending = null;
+        return Promise.resolve(false);
+      }
+    }
+
+    function tone(frequency, startAt, duration) {
+      const ctx = context;
+      if (!ctx || disposed || ctx.state !== 'running') return false;
+      let oscillator, gain;
+      try {
+        oscillator = ctx.createOscillator();
+        gain = ctx.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, startAt);
+        gain.gain.setValueAtTime(0.0001, startAt);
+        gain.gain.linearRampToValueAtTime(0.12, startAt + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+        oscillator.start(startAt);
+        oscillator.stop(startAt + duration + 0.01);
+        return true;
+      } catch (_) {
+        // Audio is optional; a device/browser audio error must not affect timing.
+        try { if (oscillator && oscillator.disconnect) oscillator.disconnect(); } catch (_) {}
+        try { if (gain && gain.disconnect) gain.disconnect(); } catch (_) {}
+        return false;
+      }
+    }
+
+    function playNotes(notes) {
+      const ctx = context;
+      if (!ctx || disposed || ctx.state !== 'running') return false;
+      try {
+        // Start slightly ahead of currentTime to avoid scheduling in the past.
+        const start = Math.max(ctx.currentTime, 0) + 0.025;
+        let at = start;
+        for (const note of notes) {
+          if (!tone(note.frequency, at, note.duration)) return false;
+          at += note.duration + note.gap;
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    return Object.freeze({
+      // True means Web Audio exists; it may still be blocked until a gesture.
+      get supported() { return !!Context && !disposed; },
+      get ready() { return !!context && !disposed && context.state === 'running'; },
+      unlockFromGesture: unlockFromGesture,
+      // One gentle short tone at a timed exercise/rest deadline.
+      timedStepEnded: function () {
+        return playNotes([{ frequency: 740, duration: 0.14, gap: 0 }]);
+      },
+      // A distinct, rising two-tone cue for genuine workout completion.
+      workoutFinished: function () {
+        return playNotes([
+          { frequency: 660, duration: 0.13, gap: 0.055 },
+          { frequency: 880, duration: 0.2, gap: 0 }
+        ]);
+      },
+      // Optional teardown for a future app shutdown path; safe to call twice.
+      dispose: function () {
+        if (disposed) return;
+        disposed = true;
+        const old = context;
+        context = null;
+        resumePending = null;
+        if (old && typeof old.close === 'function') {
+          try {
+            const result = old.close();
+            if (result && typeof result.catch === 'function') result.catch(function () {});
+          } catch (_) {}
+        }
+      }
+    });
+  }
+
+  return Object.freeze({ create: create });
+})());
