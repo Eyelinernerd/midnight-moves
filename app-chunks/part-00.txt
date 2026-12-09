@@ -46,6 +46,19 @@
     heeltaps: ['Heel taps', 'Lie on your back and lower one heel at a time.'],
     bridgehold: ['Glute bridge hold', 'Lift your hips and hold, keeping both feet grounded.'],
     bridgemarches: ['Bridge marches', 'Hold your hips up; alternately lift and lower each foot.'],
+    straddlev: ['Straddle roll-up to V', 'From lying, roll up to a comfortable wide-leg V/straddle, then lower.'],
+    supinearmleg: ['Supine alternating leg extension', 'Lie on your back and alternate a leg extension with the arm movement shown.'],
+    kneelsideextend: ['Kneeling side-support leg extension', 'From supported kneeling on your side, extend the upper leg and return.'],
+    boxalternategleg: ['Shoulders-on-box alternating leg lift', 'With shoulders supported on a stable box, alternate a controlled leg lift.'],
+    weighteddeadbug: ['Weighted dead bug', 'Lie on your back holding one light dumbbell securely above your chest; alternate a slow leg extension while keeping your trunk steady.'],
+    dumbbellpullover: ['Lying dumbbell pullover', 'Lie on your back and move a securely held light dumbbell in a comfortable arc from above your chest toward overhead, then return.'],
+    cobrastretch: ['Cobra stretch', 'Lie face down and gently press your chest up with your hands, keeping the lift easy and the hips grounded.'],
+    donkeysidekick: ['Donkey kick to side-knee raise', 'On hands and knees, lift one bent leg behind you, then bring the knee out to the side and return.'],
+    bridgeheellift: ['Hip bridge heel lifts', 'Lift into a comfortable bridge and raise then lower your heels with control.'],
+    frogleglift: ['Frog leg lifts', 'Lie face down with knees bent and gently lift the thighs a little, then lower with control.'],
+    reclinedhero: ['Supported reclined hero', 'From kneeling, lean back only a little with your hands supporting you; stop well before knee discomfort.'],
+    modifiedplank: ['Modified plank up-and-down', 'With knees down, move from forearms to hands and back, keeping your trunk steady.'],
+    reverseplank: ['Reverse plank · bent-knee variation', 'Sit with hands behind you and feet planted, then lift your hips to a comfortable line and lower.'],
     seatedhipflexor: ['Seated band-resisted hip-flexor leg lift', 'Sit leaning back on your hands, loop a resistance band around both feet, then lift one leg forward a small distance and lower slowly. Keep your pelvis still.']
   };
 
