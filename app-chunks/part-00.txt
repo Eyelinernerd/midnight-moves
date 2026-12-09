@@ -45,7 +45,8 @@
     forearmkneelifts: ['Forearm knee lifts', 'Lean on your forearms and alternate your knees.'],
     heeltaps: ['Heel taps', 'Lie on your back and lower one heel at a time.'],
     bridgehold: ['Glute bridge hold', 'Lift your hips and hold, keeping both feet grounded.'],
-    bridgemarches: ['Bridge marches', 'Hold your hips up; alternately lift and lower each foot.']
+    bridgemarches: ['Bridge marches', 'Hold your hips up; alternately lift and lower each foot.'],
+    seatedhipflexor: ['Seated band-resisted hip-flexor leg lift', 'Sit leaning back on your hands, loop a resistance band around both feet, then lift one leg forward a small distance and lower slowly. Keep your pelvis still.']
   };
 
   // Compact pose constructor: head, neck, shoulders, elbows, wrists, hips,
