@@ -1,0 +1,46 @@
+s:10,demo:'bottomleglift',cue:'Lie on your right side and lift the lower (left) leg a small, steady distance.'},
+  {name:'Bottom Leg Lift Right',mode:'manual',manual:true,reps:10,demo:'bottomleglift',cue:'Lie on your left side and lift the lower (right) leg a small, steady distance.'},
+  {name:'Bird Dog Left',mode:'manual',manual:true,reps:10,demo:'birddogleft',cue:'Reach your right arm and left leg; keep your back and pelvis steady.'},
+  {name:'Bird Dog Right',mode:'manual',manual:true,reps:11,demo:'birddogright',cue:'Reach your left arm and right leg; keep your back and pelvis steady.'},
+  {name:'Back Bow Pulls',mode:'manual',manual:true,reps:10,demo:'backbowpulls',cue:'Reach forward, then draw your elbows gently back without shrugging.'},
+  {name:'Pilates Clamshell Right',mode:'manual',manual:true,reps:10,demo:'clamshell',cue:'Lie on your left side and open your right knee while keeping your feet together.'},
+  {name:'Pilates Clamshell Left',mode:'manual',manual:true,reps:10,demo:'clamshell',cue:'Lie on your right side and open your left knee while keeping your feet together.'},
+  {name:'Dead Bug',mode:'manual',manual:true,reps:20,demo:'deadbug',cue:'Reach opposite arm and leg slowly while keeping your ribs down and back comfortably supported.'},
+  {name:'Flutter Kicks',mode:'timed',manual:false,seconds:20,demo:'flutterkicks',cue:'Alternate small kicks for 20 seconds; keep your lower back comfortably supported.'}
+]});
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let custom=[],storage=true,storageSafe=true,selected=null,draftMoves=[],editId=null,seq=[],idx=0,remaining=0,deadline=0,running=false,tickId=0,demoCleanup=null;
+try{const probe='midnight_probe';localStorage.setItem(probe,'1');localStorage.removeItem(probe);const raw=localStorage.getItem('midnight_workouts_v1');if(raw!==null){try{const parsed=JSON.parse(raw);if(Array.isArray(parsed))custom=parsed;else storageSafe=false}catch(e){storageSafe=false}}}catch(e){storage=false;storageSafe=false}
+$('storageState').textContent=!storage?'Saving unavailable':storageSafe?'Saved on this device':'Saved data preserved · edits disabled';
+function persist(){if(!storage||!storageSafe)return false;try{localStorage.setItem('midnight_workouts_v1',JSON.stringify(custom));return true}catch(e){storage=false;$('storageState').textContent='Saving unavailable';return false}}
+const validWorkout=w=>!!w&&typeof w==='object'&&typeof w.id==='string'&&typeof w.name==='string'&&Array.isArray(w.moves);
+function allWorkouts(){return presets.concat(custom.filter(validWorkout))}
+function inferMode(m){if(m&&['manual','timed'].includes(m.mode))return m.mode;if(m&&m.manual===true)return 'manual';if(m&&Number.isInteger(m.sets)&&m.sets>0)return 'manual';return m&&Number(m.seconds)>0?'timed':'manual'}
+function instructionsFor(m){const name=String(m?.name||'');if(modelMoveInstructions[name])return modelMoveInstructions[name];if(sourceMoveInstructions[name])return sourceMoveInstructions[name];const exact=detailedDescriptions.exact_name_overrides?.[name];if(exact)return Array.isArray(exact)?exact:[exact];const unmatched=detailedDescriptions.unmatched_moves?.[name];if(unmatched?.instructions)return unmatched.instructions;return detailedDescriptions.exercises?.[String(m?.demo||'')]?.instructions||[]}
+function fillInstructions(el,m){el.replaceChildren();for(const text of instructionsFor(m)){const li=document.createElement('li');li.textContent=String(text);el.appendChild(li)}el.classList.toggle('hidden',!el.childElementCount)}
+function safeHttpUrl(value){try{const u=new URL(String(value||''),location.href);return /^https?:$/.test(u.protocol)?u.href:''}catch(_){return ''}}
+const library=[];
+function addLibraryEntry(move,workout){if(!move||typeof move!=='object'||!move.name)return;const m={...move},id=String(move.demo||'');if(id==='mirrordrill'||!window.SpookyDemos.exerciseIds.includes(id))m.demo='';m.mode=inferMode(m);if(workout)m.sourceWorkout={id:workout.id||'',name:workout.name||'',category:workout.category||'',sources:Array.isArray(workout.sources)?workout.sources.map(x=>({...x})):[],link:workout.link||''};const key=[m.name,m.demo||'',m.cue||'',workout?.id||''].join('¦');if(library.some(x=>x._key===key))return;m._key=key;library.push(m)}
+for(const w of presets)if(validWorkout(w))for(const m of w.moves)addLibraryEntry(m,w);
+for(const m of warm)addLibraryEntry(m,{id:'app_warmup',name:'Five-minute app warm-up',category:'Built-in warm-up'});
+for(const [id,x] of Object.entries(ex))if(!library.some(m=>m.name===x.name&&m.demo===id))addLibraryEntry({name:x.name,demo:id,cue:x.cue,mode:'timed',seconds:45},{id:'exercise_demo',name:'Built-in demo library',category:'Built-in move'});
+const liveFloorSource={id:'lying_model_live',name:'Lying-down model-inspired workout · previous live edition',category:'Gentle full-body',sources:[{label:'Coach Kayla: prone Y raises',url:'https://www.instagram.com/reel/DgpzMumpA28/'},{label:'Coach Kayla: dead bugs',url:'https://www.instagram.com/reel/DgkYeZCpmXm/'},{label:'Coach Kayla: back routine',url:'https://www.instagram.com/reel/DgcQ1Zypq3j/'},{label:'Coach Kayla: core routine',url:'https://www.instagram.com/reel/Dgh3qZcpbOR/'}]};
+const previousLiveMoves=[
+{name:'Warm-up: slow breathing and knee rocks',seconds:60,demo:'kneerock',warm:true,cue:'On your back, knees bent and feet down. Breathe easily and gently rock knees in a small comfortable range.'},
+{name:'Warm-up: easy heel taps',seconds:60,demo:'heeltaps',warm:true,cue:'On your back, alternate slow heel taps. Keep both feet down and march gently instead if easier.'},
+{name:'Warm-up: easy bridges',seconds:60,demo:'bridge',warm:true,cue:'Lift and lower hips slowly through a small comfortable range.'},
+{name:'Warm-up: easy arm presses',seconds:60,demo:'floorpress',warm:true,cue:'Without weights, press arms gently upwards and lower them.'},
+{name:'Warm-up: easy leg curls',seconds:60,demo:'pronecurl',warm:true,cue:'Roll onto your front. Bend and straighten one knee at a time gently.'},
+{name:'Dead bug · creator move',seconds:40,demo:'deadbug',cue:'On your back, ribs down, reach opposite arm and leg slowly; return and switch. Keep the range small if your back arches.'},
+{name:'Glute bridges · added',seconds:40,demo:'bridge',cue:'Feet flat, squeeze glutes to lift hips; lower slowly. Avoid pushing into a back arch.'},
+{name:'Side-lying leg raises · left',seconds:40,demo:'sidelift',cue:'Lie on your right side. Lift and lower your left top leg without rolling backwards.'},
+{name:'Side-lying leg raises · right',seconds:40,demo:'sidelift',cue:'Lie on your left side. Lift and lower your right top leg without rolling backwards.'},
+{name:'Floor press · added',seconds:40,demo:'floorpress',cue:'On your back, press light equal water bottles above chest; lower elbows gently. Use empty hands to practise.'},
+{name:'Prone Y raises · creator move',seconds:40,demo:'proney',cue:'Lie face down, forehead supported if needed. Reach arms into a Y, thumbs up. Gently lift and lower without straining your neck.'},
+{name:'Prone row · added',seconds:40,demo:'pronerow',cue:'Face down, reach arms forwards, then draw elbows towards ribs. Keep neck relaxed. This is a gentle floor adaptation, not her bench row.'},
+{name:'Prone hamstring curls · added',seconds:40,demo:'pronecurl',cue:'Face down, bend one knee towards your bottom, lower slowly and alternate. Keep hips comfortably supported.'}
+];for(const m of previousLiveMoves)addLibraryEntry(m,liveFloorSource);
+const kaylaLibraryGroups=[
+ {id:'kayla_back_reel',name:'Coach Kayla · back routine · library only',url:'https://www.instagram.com/reel/DgcQ1Zypq3j/',moves:[
+  {name:'Back extensions · Reel 1',sets:3,reps:'12–15',manual:true,cue:'Reel 1: 3×12–15. Use a controlled, comfortable back-extension range; no load specified.'},
+  {name:'Chest-supported rows · Reel 1',sets:3,reps:'10–12',manual:true,cue:'Reel 1: 3×10–12. Chest-supported row; load
