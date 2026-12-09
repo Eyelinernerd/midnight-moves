@@ -11,7 +11,7 @@
 </main><script>
 (async () => {
   try {
-    const urls = Array.from({length:14}, (_, i) => `app-chunks/part-${String(i).padStart(2, "0")}.txt?v=model20261209b`);
+    const urls = Array.from({length:14}, (_, i) => `app-chunks/${[4,5,11,12,13].includes(i) ? "pausefix-" : "part-"}${String(i).padStart(2, "0")}.txt?v=pausefix20261209a`);
     const pieces = await Promise.all(urls.map(async url => { const r = await fetch(url); if (!r.ok) throw new Error("Workout app could not load"); return r.text(); }));
     const script = document.createElement("script"); script.textContent = pieces.join(""); document.body.appendChild(script);
   } catch (e) { document.getElementById("homeList").textContent = "The workout could not load. Please check your connection and refresh."; console.error(e); }
