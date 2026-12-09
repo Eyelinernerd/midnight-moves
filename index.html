@@ -18,6 +18,13 @@
   const NS = 'http://www.w3.org/2000/svg';
   const instances = new WeakMap();
   const titles = {
+    deadbug: ['Dead bug', 'Reach the opposite arm and leg away slowly; keep your ribs down.'],
+    proney: ['Prone Y raise', 'Lie face down. Raise straight arms in a Y, then lower.'],
+    sidelift: ['Side-lying leg raise', 'Lie on your side and lift and lower your top leg.'],
+    floorpress: ['Lying floor press', 'Press light weights above your chest, then lower elbows gently.'],
+    pronecurl: ['Prone hamstring curl', 'Lie face down and bend one knee, then lower slowly.'],
+    pronerow: ['Prone row', 'Lie face down. Pull elbows towards your ribs, then reach forwards.'],
+    kneerock: ['Knee rocks', 'Lie on your back and gently rock your knees side to side.'],
     squat: ['Ghost squat', 'Sit your hips back, then stand tall.'],
     march: ['Midnight march', 'Lift one knee at a time, alternating sides.'],
     wallpushup: ['Wall push-up', 'Bend your elbows toward the wall, then press away.'],
@@ -36,7 +43,11 @@
     cablerow: ['Seated cable row', 'Pull the handle toward your waist, then reach forward.'],
     pushup: ['Push-up', 'Lower your chest with elbows bent, then press up.'],
     shoulderpress: ['Shoulder press', 'Press both hands overhead, then lower to your shoulders.'],
-    lateralraise: ['Lateral raise', 'Lift your arms out to shoulder height, then lower.']
+    lateralraise: ['Lateral raise', 'Lift your arms out to shoulder height, then lower.'],
+    forearmkneelifts: ['Forearm knee lifts', 'Lean on your forearms and alternate your knees.'],
+    heeltaps: ['Heel taps', 'Lie on your back and lower one heel at a time.'],
+    bridgehold: ['Glute bridge hold', 'Lift your hips and hold, keeping both feet grounded.'],
+    bridgemarches: ['Bridge marches', 'Hold your hips up; alternately lift and lower each foot.']
   };
 
   // Compact pose constructor: head, neck, shoulders, elbows, wrists, hips,
@@ -46,6 +57,36 @@
   });
   const stand = pose([120, 43], [120, 62], [[109, 74], [131, 74]], [[98, 91], [142, 91]], [[94, 111], [146, 111]], [[113, 127], [127, 127]], [[109, 154], [131, 154]], [[108, 181], [132, 181]], [[96, 184], [144, 184]], 0);
   const frameSets = {
+    deadbug: [
+      pose([55,168],[69,170],[[78,171],[85,171]],[[77,142],[85,142]],[[77,119],[85,119]],[[119,173],[127,173]],[[135,136],[145,136]],[[166,137],[174,137]],[[176,139],[184,139]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[51,160],[85,142]],[[26,152],[85,119]],[[119,173],[127,173]],[[151,153],[145,136]],[[185,163],[174,137]],[[195,165],[184,139]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[77,142],[85,142]],[[77,119],[85,119]],[[119,173],[127,173]],[[135,136],[145,136]],[[166,137],[174,137]],[[176,139],[184,139]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[77,142],[57,160]],[[77,119],[30,152]],[[119,173],[127,173]],[[135,136],[157,153]],[[166,137],[192,163]],[[176,139],[202,165]],0)],
+    proney: [
+      pose([61,168],[75,172],[[84,173],[91,173]],[[62,177],[73,180]],[[38,181],[51,184]],[[128,173],[136,173]],[[162,175],[170,175]],[[194,178],[201,178]],[[204,181],[211,181]],0),
+      pose([61,164],[75,169],[[84,170],[91,170]],[[58,146],[74,154]],[[37,127],[56,137]],[[128,173],[136,173]],[[162,175],[170,175]],[[194,178],[201,178]],[[204,181],[211,181]],0),
+      pose([61,168],[75,172],[[84,173],[91,173]],[[62,177],[73,180]],[[38,181],[51,184]],[[128,173],[136,173]],[[162,175],[170,175]],[[194,178],[201,178]],[[204,181],[211,181]],0)],
+    sidelift: [
+      pose([55,166],[69,170],[[78,172],[85,172]],[[65,179],[91,179]],[[46,182],[106,182]],[[119,174],[127,174]],[[151,177],[157,177]],[[184,180],[190,180]],[[197,182],[203,182]],0),
+      pose([55,166],[69,170],[[78,172],[85,172]],[[65,179],[91,179]],[[46,182],[106,182]],[[119,174],[127,174]],[[151,177],[157,151]],[[184,180],[188,132]],[[197,182],[200,129]],0),
+      pose([55,166],[69,170],[[78,172],[85,172]],[[65,179],[91,179]],[[46,182],[106,182]],[[119,174],[127,174]],[[151,177],[157,177]],[[184,180],[190,180]],[[197,182],[203,182]],0)],
+    floorpress: [
+      pose([55,168],[69,170],[[78,171],[85,171]],[[68,180],[98,180]],[[72,159],[101,159]],[[119,173],[127,173]],[[148,154],[156,154]],[[179,180],[187,180]],[[190,183],[198,183]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[75,145],[87,145]],[[75,119],[87,119]],[[119,173],[127,173]],[[148,154],[156,154]],[[179,180],[187,180]],[[190,183],[198,183]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[68,180],[98,180]],[[72,159],[101,159]],[[119,173],[127,173]],[[148,154],[156,154]],[[179,180],[187,180]],[[190,183],[198,183]],0)],
+    pronecurl: [
+      pose([61,168],[75,172],[[84,173],[91,173]],[[67,176],[76,178]],[[48,179],[56,181]],[[128,173],[136,173]],[[162,175],[170,175]],[[194,178],[201,178]],[[204,181],[211,181]],0),
+      pose([61,168],[75,172],[[84,173],[91,173]],[[67,176],[76,178]],[[48,179],[56,181]],[[128,173],[136,173]],[[162,175],[170,175]],[[165,140],[201,178]],[[169,129],[211,181]],0),
+      pose([61,168],[75,172],[[84,173],[91,173]],[[67,176],[76,178]],[[48,179],[56,181]],[[128,173],[136,173]],[[162,175],[170,175]],[[194,178],[201,178]],[[204,181],[211,181]],0),
+      pose([61,168],[75,172],[[84,173],[91,173]],[[67,176],[76,178]],[[48,179],[56,181]],[[128,173],[136,173]],[[162,175],[170,175]],[[194,178],[173,140]],[[204,181],[177,129]],0)],
+    pronerow: [
+      pose([61,168],[75,172],[[84,173],[91,173]],[[62,160],[70,164]],[[40,148],[48,152]],[[128,173],[136,173]],[[162,175],[170,175]],[[194,178],[201,178]],[[204,181],[211,181]],0),
+      pose([61,168],[75,172],[[84,173],[91,173]],[[104,154],[112,158]],[[83,147],[91,151]],[[128,173],[136,173]],[[162,175],[170,175]],[[194,178],[201,178]],[[204,181],[211,181]],0),
+      pose([61,168],[75,172],[[84,173],[91,173]],[[62,160],[70,164]],[[40,148],[48,152]],[[128,173],[136,173]],[[162,175],[170,175]],[[194,178],[201,178]],[[204,181],[211,181]],0)],
+    kneerock: [
+      pose([55,168],[69,170],[[78,171],[85,171]],[[70,179],[95,179]],[[53,182],[110,182]],[[119,173],[127,173]],[[148,154],[156,154]],[[179,180],[187,180]],[[190,183],[198,183]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[70,179],[95,179]],[[53,182],[110,182]],[[119,173],[127,173]],[[153,164],[163,166]],[[179,180],[187,180]],[[190,183],[198,183]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[70,179],[95,179]],[[53,182],[110,182]],[[119,173],[127,173]],[[148,154],[156,154]],[[179,180],[187,180]],[[190,183],[198,183]],0)] ,
     squat: [stand, pose([120, 52], [120, 70], [[108, 82], [132, 82]], [[89, 91], [151, 91]], [[70, 91], [170, 91]], [[112, 119], [128, 119]], [[87, 150], [153, 150]], [[88, 178], [152, 178]], [[77, 183], [163, 183]], 3), stand],
     march: [stand,
       pose([120, 42], [120, 61], [[109, 73], [131, 73]], [[98, 86], [142, 96]], [[96, 101], [151, 112]], [[113, 126], [127, 126]], [[107, 154], [140, 113]], [[107, 181], [140, 143]], [[95, 184], [139, 145]], 0),
@@ -123,6 +164,27 @@
       pose([120, 40], [120, 59], [[109, 71], [131, 71]], [[105, 54], [135, 54]], [[103, 32], [137, 32]], [[113, 124], [127, 124]], [[109, 151], [131, 151]], [[108, 178], [132, 178]], [[96, 181], [144, 181]], 0),
       pose([120, 43], [120, 62], [[109, 74], [131, 74]], [[105, 67], [135, 67]], [[103, 50], [137, 50]], [[113, 127], [127, 127]], [[109, 154], [131, 154]], [[108, 181], [132, 181]], [[96, 184], [144, 184]], 0),
       stand
+    ],
+    forearmkneelifts: [
+      pose([52,118],[65,129],[[73,133],[79,135]],[[64,160],[72,161]],[[47,182],[56,182]],[[111,164],[119,164]],[[144,168],[150,167]],[[184,180],[189,179]],[[196,183],[201,182]],0),
+      pose([52,118],[65,129],[[73,133],[79,135]],[[64,160],[72,161]],[[47,182],[56,182]],[[111,164],[119,164]],[[129,137],[150,167]],[[143,164],[189,179]],[[155,166],[201,182]],0),
+      pose([52,118],[65,129],[[73,133],[79,135]],[[64,160],[72,161]],[[47,182],[56,182]],[[111,164],[119,164]],[[144,168],[150,167]],[[184,180],[189,179]],[[196,183],[201,182]],0),
+      pose([52,118],[65,129],[[73,133],[79,135]],[[64,160],[72,161]],[[47,182],[56,182]],[[111,164],[119,164]],[[144,168],[137,135]],[[184,180],[149,162]],[[196,183],[161,164]],0)
+    ],
+    heeltaps: [
+      pose([55,168],[69,170],[[78,171],[85,171]],[[84,178],[91,178]],[[101,182],[109,182]],[[119,173],[127,173]],[[135,136],[145,136]],[[166,137],[174,137]],[[176,139],[184,139]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[84,178],[91,178]],[[101,182],[109,182]],[[119,173],[127,173]],[[149,155],[145,136]],[[178,181],[174,137]],[[189,183],[184,139]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[84,178],[91,178]],[[101,182],[109,182]],[[119,173],[127,173]],[[135,136],[145,136]],[[166,137],[174,137]],[[176,139],[184,139]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[84,178],[91,178]],[[101,182],[109,182]],[[119,173],[127,173]],[[135,136],[157,155]],[[166,137],[186,181]],[[176,139],[198,183]],0)
+    ],
+    bridgehold: [
+      pose([65,162],[79,164],[[86,165],[93,166]],[[91,173],[98,174]],[[108,181],[116,181]],[[122,132],[132,132]],[[151,151],[160,151]],[[181,180],[188,180]],[[196,183],[204,183]],-2)
+    ],
+    bridgemarches: [
+      pose([65,162],[79,164],[[86,165],[93,166]],[[91,173],[98,174]],[[108,181],[116,181]],[[122,132],[132,132]],[[151,151],[160,151]],[[181,180],[188,180]],[[196,183],[204,183]],-2),
+      pose([65,162],[79,164],[[86,165],[93,166]],[[91,173],[98,174]],[[108,181],[116,181]],[[122,132],[132,132]],[[132,104],[160,151]],[[156,125],[188,180]],[[168,127],[204,183]],-2),
+      pose([65,162],[79,164],[[86,165],[93,166]],[[91,173],[98,174]],[[108,181],[116,181]],[[122,132],[132,132]],[[151,151],[160,151]],[[181,180],[188,180]],[[196,183],[204,183]],-2),
+      pose([65,162],[79,164],[[86,165],[93,166]],[[91,173],[98,174]],[[108,181],[116,181]],[[122,132],[132,132]],[[151,151],[140,104]],[[181,180],[164,125]],[[196,183],[176,127]],-2)
     ],
     lateralraise: [
       stand,
@@ -266,7 +328,23 @@ const warm=['march','reach','sidebend','calfraise','march'].map(id=>({name:ex[id
 function move(id,seconds){return {name:ex[id].name,demo:id,seconds,cue:ex[id].cue}}
 const presets=[{id:'full',name:'Full-body séance',category:'Gentle strength',desc:'A gentle bodyweight circuit, with a five-minute warm-up. A wall and floor space are useful.',warm:true,rest:15,moves:['squat','wallpushup','bridge','lunge','calfraise'].map(x=>move(x,45))},{id:'stretch',name:'Moonlight mobility',category:'Easy stretch',desc:'A gentle mobility break. Use a mat or soft floor if you have one.',warm:true,rest:10,moves:['sidebend','catcow','childpose','reach'].map(x=>move(x,45))},{id:'cardio',name:'Midnight march',category:'Low-impact cardio',desc:'A gentle standing circuit. You can hold a wall for balance.',warm:true,rest:15,moves:['march','squat','march','calfraise','march'].map(x=>move(x,45))}];
 // Existing Instagram workout; its original details and duration are preserved.
-presets.push({id:'reel_pelvic',name:'Reel: core and bridges',category:'Instagram workout',desc:'Four moves from coachkaylajade’s reel. A gentle five-minute app warm-up is separate from the source. Stop if a movement hurts; the reel’s posture and appearance claims are not guaranteed results.',link:'https://www.instagram.com/reel/DgstIZQJ1ih/',warm:true,rest:0,moves:[{name:'Forearm knee lifts',seconds:45,demo:'',cue:'Prop yourself up on your forearms with your legs extended. Alternate bringing one knee up and lowering it.'},{name:'Heel taps',seconds:60,demo:'',cue:'Lie on your back with knees bent and legs lifted. Alternate lowering one heel towards the floor and bringing it back.'},{name:'Glute bridge hold',seconds:60,demo:'',cue:'Lie on your back with knees bent and feet on the floor. Lift your hips and hold comfortably.'},{name:'Bridge marches',seconds:45,demo:'',cue:'Hold a comfortable bridge and alternately lift one knee, then return that foot to the floor.'}]});
+presets.push({id:'reel_pelvic',name:'Reel: core and bridges',category:'Instagram workout',desc:'Four moves from coachkaylajade’s reel. A gentle five-minute app warm-up is separate from the source. Stop if a movement hurts; the reel’s posture and appearance claims are not guaranteed results.',link:'https://www.instagram.com/reel/DgstIZQJ1ih/',warm:true,rest:0,moves:[{name:'Forearm knee lifts',seconds:45,demo:'forearmkneelifts',cue:'Prop yourself up on your forearms with your legs extended. Alternate bringing one knee up and lowering it.'},{name:'Heel taps',seconds:60,demo:'heeltaps',cue:'Lie on your back with knees bent and legs lifted. Alternate lowering one heel towards the floor and bringing it back.'},{name:'Glute bridge hold',seconds:60,demo:'bridgehold',cue:'Lie on your back with knees bent and feet on the floor. Lift your hips and hold comfortably.'},{name:'Bridge marches',seconds:45,demo:'bridgemarches',cue:'Hold a comfortable bridge and alternately lift one knee, then return that foot to the floor.'}]});
+// Creator moves are clearly separated from additional exercises for balance.
+presets.push({id:'lying_model',name:'Lying-down model-inspired workout',category:'Gentle full-body',desc:'Everything is lying down, including the warm-up. Dead bugs and prone Y raises are from coachkaylajade; the other exercises are added for balance. A mat and optional light, equal water bottles help. Keep daily sessions easy; for challenging strength use at least one recovery day between sessions. Rest or skip if sore. Stop for pain, dizziness or feeling unwell. This is not a guarantee of a particular body shape. For a more complete strength plan add challenging leg and pulling exercises on strength days as able.',sources:[{label:'Coach Kayla: prone Y raises',url:'https://www.instagram.com/reel/DgpzMumpA28/'},{label:'Coach Kayla: dead bugs',url:'https://www.instagram.com/reel/DgkYeZCpmXm/'},{label:'Coach Kayla: back routine',url:'https://www.instagram.com/reel/DgcQ1Zypq3j/'},{label:'Coach Kayla: core routine',url:'https://www.instagram.com/reel/Dgh3qZcpbOR/'}],warm:false,rest:10,moves:[
+{name:'Warm-up: slow breathing and knee rocks',seconds:60,demo:'kneerock',warm:true,cue:'On your back, knees bent and feet down. Breathe easily and gently rock knees in a small comfortable range.'},
+{name:'Warm-up: easy heel taps',seconds:60,demo:'heeltaps',warm:true,cue:'On your back, alternate slow heel taps. Keep both feet down and march gently instead if easier.'},
+{name:'Warm-up: easy bridges',seconds:60,demo:'bridge',warm:true,cue:'Lift and lower hips slowly through a small comfortable range.'},
+{name:'Warm-up: easy arm presses',seconds:60,demo:'floorpress',warm:true,cue:'Without weights, press arms gently upwards and lower them.'},
+{name:'Warm-up: easy leg curls',seconds:60,demo:'pronecurl',warm:true,cue:'Roll onto your front. Bend and straighten one knee at a time gently.'},
+{name:'Dead bug · creator move',seconds:40,demo:'deadbug',cue:'On your back, ribs down, reach opposite arm and leg slowly; return and switch. Keep the range small if your back arches.'},
+{name:'Glute bridges · added',seconds:40,demo:'bridge',cue:'Feet flat, squeeze glutes to lift hips; lower slowly. Avoid pushing into a back arch.'},
+{name:'Side-lying leg raises · left',seconds:40,demo:'sidelift',cue:'Lie on your right side. Lift and lower your left top leg without rolling backwards.'},
+{name:'Side-lying leg raises · right',seconds:40,demo:'sidelift',cue:'Lie on your left side. Lift and lower your right top leg without rolling backwards.'},
+{name:'Floor press · added',seconds:40,demo:'floorpress',cue:'On your back, press light equal water bottles above chest; lower elbows gently. Use empty hands to practise.'},
+{name:'Prone Y raises · creator move',seconds:40,demo:'proney',cue:'Lie face down, forehead supported if needed. Reach arms into a Y, thumbs up. Gently lift and lower without straining your neck.'},
+{name:'Prone row · added',seconds:40,demo:'pronerow',cue:'Face down, reach arms forwards, then draw elbows towards ribs. Keep neck relaxed. This is a gentle floor adaptation, not her bench row.'},
+{name:'Prone hamstring curls · added',seconds:40,demo:'pronecurl',cue:'Face down, bend one knee towards your bottom, lower slowly and alternate. Keep hips comfortably supported.'}
+]});
 const sharedSource='https://www.liftosaur.com/p/755f67a5';
 presets.push({id:'liftosaur_legs',name:'Reel: legs',category:'Instagram workout',desc:'Imported legs workout. The five-minute warm-up is the app’s existing warm-up and is separate from the source. The mirror drill’s source timing is shown as “30s|?” and is unconfirmed; it advances manually.',sources:[{label:'Liftosaur shared workout',url:sharedSource},{label:'Instagram legs reel',url:'https://www.instagram.com/reel/Df6x65Kz_bL/'}],warm:true,rest:0,moves:[
  {name:'Mirror drill',sets:3,reps:1,manual:true,demo:'',cue:'Lock and unlock your knees in the mirror, with your kneecaps over your ankles.',timingNote:'Source timing: “30s|?” (uncertain). No timed countdown; tap Next manually.'},
@@ -295,7 +373,7 @@ function moveSummary(m){if(m.placeholder)return 'Sets/reps not specified · 1×1
 function openDetail(id){selected=presets.concat(custom).find(x=>x.id===id);if(!selected)return;const w=selected;$('detailTitle').textContent=w.name;$('detailLength').textContent=duration(w);$('detailCategory').textContent=w.category||'Your workout';$('detailDesc').textContent=w.desc||'A workout you saved.';$('detailExercises').innerHTML=(w.warm?'<div class="exercise-row"><span>5-minute app warm-up · separate from source workout</span></div>':'')+w.moves.map(m=>`<div class="exercise-row"><span><strong>${esc(m.name)}</strong><br><span class="small">${esc(moveSummary(m))}${m.demo?' · matching demo':' · no demo'}</span>${m.cue?`<br><span class="small">${esc(m.cue)}</span>`:''}</span></div>`).join('');let refs=w.sources||((w.link)?[{label:'Instagram source',url:w.link}]:[]);$('detailSource').innerHTML=refs.map(r=>`<span class="small">Source: <a style="color:var(--accent)" target="_blank" rel="noopener noreferrer" href="${esc(r.url)}">${esc(r.label)}</a></span>`).join('<br>');$('detailActions').classList.toggle('hidden',!custom.some(x=>x.id===id));$('detailFeedback').textContent='';screen('detail')}
 function safeStop(){clearInterval(tickId);running=false;if(demoCleanup){demoCleanup();demoCleanup=null}}
 function formatTime(n){n=Math.max(0,Math.ceil(n));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-function showStep(){if(idx>=seq.length){safeStop();screen('complete');return}const s=seq[idx];$('stepType').textContent=s.rest?'Rest':s.appWarm?'App warm-up · separate':s.warm?'Warm-up':'Move';$('runTitle').textContent=s.name;$('runCount').textContent=`${idx+1} of ${seq.length}${s.stepNote?' · '+s.stepNote:''}`;$('cue').textContent=s.cue||'Move at a comfortable pace.';$('nextLabel').textContent=s.manual?(s.timingNote||'No confirmed duration · tap Next when ready.'):seq[idx+1]?'Next: '+seq[idx+1].name:'Last one';$('progress').max=seq.length;$('progress').value=idx;if(demoCleanup){demoCleanup();demoCleanup=null}if(s.demo&&ex[s.demo])demoCleanup=window.SpookyDemos.render($('demo'),s.demo);else $('demo').innerHTML=`<div class="welcome"><div class="moon">☾</div><h2>${s.rest?'Breathe':'Your move'}</h2><p class="small">${s.rest?'Take your time.':'No matching animation selected.'}</p></div>`;remaining=Number(s.seconds)||0;$('timer').textContent=remaining?formatTime(remaining):'Manual';deadline=remaining?Date.now()+remaining*1000:0} 
+function showStep(){if(idx>=seq.length){safeStop();screen('complete');return}const s=seq[idx];$('stepType').textContent=s.rest?'Rest':s.appWarm?'App warm-up · separate':s.warm?'Warm-up':'Move';$('runTitle').textContent=s.name;$('runCount').textContent=`${idx+1} of ${seq.length}${s.stepNote?' · '+s.stepNote:''}`;$('cue').textContent=s.cue||'Move at a comfortable pace.';$('nextLabel').textContent=s.manual?(s.timingNote||'No confirmed duration · tap Next when ready.'):seq[idx+1]?'Next: '+seq[idx+1].name:'Last one';$('progress').max=seq.length;$('progress').value=idx;if(demoCleanup){demoCleanup();demoCleanup=null}if(s.demo&&window.SpookyDemos.exerciseIds.includes(s.demo))demoCleanup=window.SpookyDemos.render($('demo'),s.demo);else $('demo').innerHTML=`<div class="welcome"><div class="moon">☾</div><h2>${s.rest?'Breathe':'Your move'}</h2><p class="small">${s.rest?'Take your time.':'No matching animation selected.'}</p></div>`;remaining=Number(s.seconds)||0;$('timer').textContent=remaining?formatTime(remaining):'Manual';deadline=remaining?Date.now()+remaining*1000:0} 
 function update(){if(!running||seq[idx]?.manual)return;let now=Date.now();while(idx<seq.length&&deadline&&now>=deadline){let over=now-deadline;idx++;showStep();if(idx>=seq.length)return;if(seq[idx]?.manual)return;deadline=now+remaining*1000-over}if(remaining){remaining=Math.max(0,(deadline-now)/1000);$('timer').textContent=formatTime(remaining)}}
 function start(){safeStop();seq=mkSequence(selected);idx=0;screen('runner');showStep();running=true;$('pause').textContent='Pause';tickId=setInterval(update,200)}
 $('start').onclick=start;$('pause').onclick=()=>{if(running){update();if(!running)return;remaining=Math.max(0,(deadline-Date.now())/1000);running=false;$('pause').textContent='Resume'}else{deadline=Date.now()+remaining*1000;running=true;$('pause').textContent='Pause'}};$('next').onclick=()=>{idx++;showStep();if(idx<seq.length&&running&&remaining)deadline=Date.now()+remaining*1000};$('leaveRunner').onclick=()=>{safeStop();openDetail(selected.id)};$('finish').onclick=renderHome;$('detailBack').onclick=renderHome;
