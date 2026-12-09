@@ -1,5 +1,5 @@
-s:10,demo:'bottomleglift',cue:'Lie on your right side and lift the lower (left) leg a small, steady distance.'},
-  {name:'Bottom Leg Lift Right',mode:'manual',manual:true,reps:10,demo:'bottomleglift',cue:'Lie on your left side and lift the lower (right) leg a small, steady distance.'},
+s:10,demo:'bottomleglift',cue:'Lie on your left side and lift the lower (left) leg a small, steady distance.'},
+  {name:'Bottom Leg Lift Right',mode:'manual',manual:true,reps:10,demo:'bottomleglift',cue:'Lie on your right side and lift the lower (right) leg a small, steady distance.'},
   {name:'Bird Dog Left',mode:'manual',manual:true,reps:10,demo:'birddogleft',cue:'Reach your right arm and left leg; keep your back and pelvis steady.'},
   {name:'Bird Dog Right',mode:'manual',manual:true,reps:11,demo:'birddogright',cue:'Reach your left arm and right leg; keep your back and pelvis steady.'},
   {name:'Back Bow Pulls',mode:'manual',manual:true,reps:10,demo:'backbowpulls',cue:'Reach forward, then draw your elbows gently back without shrugging.'},
