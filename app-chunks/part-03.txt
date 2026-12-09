@@ -12,6 +12,12 @@
   ];
   frameSets.birddogleft = [frameSets.birddog[0], frameSets.birddog[1], frameSets.birddog[0]];
   frameSets.birddogright = [frameSets.birddog[0], frameSets.birddog[3], frameSets.birddog[0]];
+  // Seated, hands-supported position; one straight leg lifts while the torso and pelvis stay fixed.
+  frameSets.seatedhipflexor = [
+    pose([56,78],[71,95],[[75,102],[83,105]],[[62,136],[72,139]],[[47,170],[61,173]],[[119,149],[126,152]],[[157,164],[161,169]],[[197,166],[203,173]],[[215,164],[221,172]],0),
+    pose([56,78],[71,95],[[75,102],[83,105]],[[62,136],[72,139]],[[47,170],[61,173]],[[119,149],[126,152]],[[157,164],[158,152]],[[197,166],[195,143]],[[215,164],[207,140]],0),
+    pose([56,78],[71,95],[[75,102],[83,105]],[[62,136],[72,139]],[[47,170],[61,173]],[[119,149],[126,152]],[[157,164],[161,169]],[[197,166],[203,173]],[[215,164],[221,172]],0)
+  ];
 
   function el(name, attrs) {
     const node = document.createElementNS(NS, name);
@@ -92,6 +98,8 @@
     const joints = [];
     ['el','wr','knee','ankle'].forEach(key => [0,1].forEach(i => { const c=el('circle',{r:key==='wr'?2.3:2.8,fill:'#f3c3e6'}); joints.push({node:c,key,i}); figure.append(c); }));
     svg.append(figure);
+    const resistanceBand = id === 'seatedhipflexor' ? el('path', { fill: 'none', stroke: '#d4a7ff', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-dasharray': '3 2' }) : null;
+    if (resistanceBand) svg.append(resistanceBand);
     if (equipmentHandle) svg.append(equipmentHandle);
     const caption = el('text', { x: 120, y: 207, fill: '#d7c7e6', 'font-size': 8.2, 'font-family': 'system-ui, sans-serif', 'text-anchor': 'middle' }); caption.textContent = cue; svg.append(caption);
     container.replaceChildren(svg);
@@ -110,4 +118,8 @@
         equipmentHandle.setAttribute('d', linePath(p.wr[0], p.wr[1]));
       }
       limbs.forEach(({node,a,b,i}) => node.setAttribute('d', linePath(p[a][i],p[b][i])));
+      if (resistanceBand) {
+        const [a0,a1] = p.ankle, [t0,t1] = p.toe;
+        resistanceBand.setAttribute('d', `M${a0[0]} ${a0[1]} Q${a0[0]+5} ${a0[1]+8} ${t0[0]} ${t0[1]} Q${(t0[0]+t1[0])/2} ${(t0[1]+t1[1])/2+7} ${t1[0]} ${t1[1]} Q${t1[0]-5} ${t1[1]-8} ${a1[0]} ${a1[1]} Q${(a0[0]+a1[0])/2} ${(a0[1]+a1[1])/2-8} ${a0[0]} ${a0[1]}`);
+      }
       head.setAttribute('cx',p.head[0])
