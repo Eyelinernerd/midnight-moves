@@ -1,0 +1,84 @@
+
+/* SpookyDemos — self-contained, dependency-free animated exercise SVGs.
+ * API: window.SpookyDemos.render(container, exerciseId) -> cleanup function
+ */
+(function (global) {
+  'use strict';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const instances = new WeakMap();
+  const titles = {
+    deadbug: ['Dead bug', 'Reach slowly while keeping your spine on the floor and ribs down.'],
+    birddog: ['Bird dog', 'On all fours, reach opposite arm and leg without tipping or arching.'],
+    birddogleft: ['Bird dog · left', 'Reach your right arm and left leg without tipping or arching.'],
+    birddogright: ['Bird dog · right', 'Reach your left arm and right leg without tipping or arching.'],
+    hyperextension: ['Prone back extension', 'Lift your chest gently to a long, neutral line; do not crank your lower back.'],
+    bottomleglift: ['Bottom leg lift', 'Lie on your side and lift the lower leg with control; keep your torso steady.'],
+    backbowpulls: ['Back bow pulls', 'Lie face down and draw your elbows gently back, then reach forward again.'],
+    clamshell: ['Pilates clamshell', 'Keep your feet together and open the top knee without rolling your pelvis.'],
+    flutterkicks: ['Flutter kicks', 'Alternate small leg lifts while keeping your ribs and lower back steady.'],
+    proney: ['Prone Y raise', 'Lie face down. Raise straight arms in a Y, then lower.'],
+    sidelift: ['Side-lying leg raise', 'Lie on your side and lift and lower your top leg.'],
+    floorpress: ['Lying floor press', 'Press light weights above your chest, then lower elbows gently.'],
+    pronecurl: ['Prone hamstring curl', 'Lie face down and bend one knee, then lower slowly.'],
+    pronerow: ['Prone row', 'Lie face down. Pull elbows towards your ribs, then reach forwards.'],
+    kneerock: ['Knee rocks', 'Lie on your back and gently rock your knees side to side.'],
+    squat: ['Ghost squat', 'Sit your hips back, then stand tall.'],
+    march: ['Midnight march', 'Lift one knee at a time, alternating sides.'],
+    wallpushup: ['Wall push-up', 'Bend your elbows toward the wall, then press away.'],
+    bridge: ['Moonlit bridge', 'Lift your hips, then lower them with control.'],
+    lunge: ['Haunted lunge', 'Step into a lunge, then return to standing.'],
+    reach: ['Reach for the moon', 'Reach both arms overhead, then lower them.'],
+    sidebend: ['Crescent side bend', 'Lean gently to each side and return to centre.'],
+    catcow: ['Cat-cow', 'Gently alternate between rounding and arching your back.'],
+    childpose: ['Resting child pose', 'Reach forward, then ease back toward your heels.'],
+    calfraise: ['Phantom calf raise', 'Rise onto your toes, then lower your heels.'],
+    mirrordrill: ['Mirror drill', 'Shuffle side to side, matching an imaginary partner.'],
+    singleleghold: ['Single-leg hold', 'Balance on one leg; keep your hips level.'],
+    slidercurl: ['Slider hamstring curl', 'Bridge your hips and slide your heels in, then out.'],
+    singlerdl: ['Single-leg Romanian deadlift', 'Hinge at the hips, then stand tall on one leg.'],
+    pulldown: ['Cable lat pulldown', 'Pull the overhead bar to your upper chest, then release.'],
+    cablerow: ['Seated cable row', 'Pull the handle toward your waist, then reach forward.'],
+    pushup: ['Push-up', 'Lower your chest with elbows bent, then press up.'],
+    shoulderpress: ['Shoulder press', 'Press both hands overhead, then lower to your shoulders.'],
+    lateralraise: ['Lateral raise', 'Lift your arms out to shoulder height, then lower.'],
+    forearmkneelifts: ['Forearm knee lifts', 'Lean on your forearms and alternate your knees.'],
+    heeltaps: ['Heel taps', 'Lie on your back and lower one heel at a time.'],
+    bridgehold: ['Glute bridge hold', 'Lift your hips and hold, keeping both feet grounded.'],
+    bridgemarches: ['Bridge marches', 'Hold your hips up; alternately lift and lower each foot.']
+  };
+
+  // Compact pose constructor: head, neck, shoulders, elbows, wrists, hips,
+  // knees, ankles, toes, and a small curve offset for the torso.
+  const pose = (head, neck, sh, el, wr, hip, knee, ankle, toe, arch) => ({
+    head, neck, sh, el, wr, hip, knee, ankle, toe, arch: arch || 0
+  });
+  const stand = pose([120, 43], [120, 62], [[109, 74], [131, 74]], [[98, 91], [142, 91]], [[94, 111], [146, 111]], [[113, 127], [127, 127]], [[109, 154], [131, 154]], [[108, 181], [132, 181]], [[96, 184], [144, 184]], 0);
+  const frameSets = {
+    deadbug: [
+      pose([55,168],[69,170],[[78,171],[85,171]],[[77,142],[85,142]],[[77,119],[85,119]],[[119,173],[127,173]],[[135,136],[145,136]],[[166,137],[174,137]],[[176,139],[184,139]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[51,160],[85,142]],[[26,152],[85,119]],[[119,173],[127,173]],[[151,153],[145,136]],[[185,163],[174,137]],[[195,165],[184,139]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[77,142],[85,142]],[[77,119],[85,119]],[[119,173],[127,173]],[[135,136],[145,136]],[[166,137],[174,137]],[[176,139],[184,139]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[77,142],[57,160]],[[77,119],[30,152]],[[119,173],[127,173]],[[135,136],[157,153]],[[166,137],[192,163]],[[176,139],[202,165]],0)],
+    birddog: [
+      pose([49,111],[62,124],[[72,130],[83,130]],[[73,148],[75,168]],[[84,148],[86,168]],[[120,131],[129,131]],[[121,150],[121,168]],[[137,150],[137,168]],[[174,176],[186,176]],0),
+      pose([49,111],[62,124],[[72,130],[83,130]],[[73,148],[75,168]],[[53,120],[31,116]],[[120,131],[129,131]],[[145,130],[167,128]],[[137,150],[137,168]],[[174,176],[186,176]],0),
+      pose([49,111],[62,124],[[72,130],[83,130]],[[73,148],[75,168]],[[84,148],[86,168]],[[120,131],[129,131]],[[121,150],[121,168]],[[137,150],[137,168]],[[174,176],[186,176]],0),
+      pose([49,111],[62,124],[[72,130],[83,130]],[[53,120],[31,116]],[[84,148],[86,168]],[[120,131],[129,131]],[[121,150],[121,168]],[[145,130],[167,128]],[[174,176],[186,176]],0)
+    ],
+    proney: [
+      pose([61,168],[75,172],[[84,173],[91,173]],[[62,177],[73,180]],[[38,181],[51,184]],[[128,173],[136,173]],[[162,175],[170,175]],[[194,178],[201,178]],[[204,181],[211,181]],0),
+      pose([61,164],[75,169],[[84,170],[91,170]],[[58,146],[74,154]],[[37,127],[56,137]],[[128,173],[136,173]],[[162,175],[170,175]],[[194,178],[201,178]],[[204,181],[211,181]],0),
+      pose([61,168],[75,172],[[84,173],[91,173]],[[62,177],[73,180]],[[38,181],[51,184]],[[128,173],[136,173]],[[162,175],[170,175]],[[194,178],[201,178]],[[204,181],[211,181]],0)],
+    sidelift: [
+      pose([55,166],[69,170],[[78,172],[85,172]],[[65,179],[91,179]],[[46,182],[106,182]],[[119,174],[127,174]],[[151,177],[157,177]],[[184,180],[190,180]],[[197,182],[203,182]],0),
+      pose([55,166],[69,170],[[78,172],[85,172]],[[65,179],[91,179]],[[46,182],[106,182]],[[119,174],[127,174]],[[151,177],[157,151]],[[184,180],[188,132]],[[197,182],[200,129]],0),
+      pose([55,166],[69,170],[[78,172],[85,172]],[[65,179],[91,179]],[[46,182],[106,182]],[[119,174],[127,174]],[[151,177],[157,177]],[[184,180],[190,180]],[[197,182],[203,182]],0)],
+    floorpress: [
+      pose([55,168],[69,170],[[78,171],[85,171]],[[68,180],[98,180]],[[72,159],[101,159]],[[119,173],[127,173]],[[148,154],[156,154]],[[179,180],[187,180]],[[190,183],[198,183]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[75,145],[87,145]],[[75,119],[87,119]],[[119,173],[127,173]],[[148,154],[156,154]],[[179,180],[187,180]],[[190,183],[198,183]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[68,180],[98,180]],[[72,159],[101,159]],[[119,173],[127,173]],[[148,154],[156,154]],[[179,180],[187,180]],[[190,183],[198,183]],0)],
+    pronecurl: [
+      pose([61,168],[75,172],[[84,173],[91,173]],[[67,176],[76,178]],[[48,179],[56,181]],[[128,173],[136,173]],[[162,175],[170,175]],[[194,178],[201,178]],[[204,181],[211,181]],0),
+      pose([61,168],[75,172],[[84,173],[91,173]],[[67,176],[76,178]],[[48,179],[56,181]],[[128,173],[136,173]],[[162,175],[170,175]],[[165,140],[201,178]],[[169,129],[211,181]],0),
+      pose([61,168],[75,172
