@@ -28,7 +28,7 @@ function safeHttpUrl(value){try{const u=new URL(String(value||''),location.href)
 const library=[];
 function addLibraryEntry(move,workout){if(!move||typeof move!=='object'||!move.name)return;const m={...move},id=String(move.demo||'');if(id==='mirrordrill'||!window.SpookyDemos.exerciseIds.includes(id))m.demo='';m.mode=inferMode(m);if(workout)m.sourceWorkout={id:workout.id||'',name:workout.name||'',category:workout.category||'',sources:Array.isArray(workout.sources)?workout.sources.map(x=>({...x})):[],link:workout.link||''};const key=[m.name,m.demo||'',m.cue||'',workout?.id||''].join('¦');if(library.some(x=>x._key===key))return;m._key=key;library.push(m)}
 for(const w of presets)if(validWorkout(w))for(const m of w.moves)addLibraryEntry(m,w);
-for(const m of warm)addLibraryEntry(m,{id:'app_warmup',name:'Three-minute app warm-up',category:'Built-in warm-up'});
+
 for(const [id,x] of Object.entries(ex))if(!library.some(m=>m.name===x.name&&m.demo===id))addLibraryEntry({name:x.name,demo:id,cue:x.cue,mode:'timed',seconds:45},{id:'exercise_demo',name:'Built-in demo library',category:'Built-in move'});
 const liveFloorSource={id:'lying_model_live',name:'Previous app-added exercise library',category:'App-added moves · not creator recommendations',sources:[]};
 const previousLiveMoves=[
