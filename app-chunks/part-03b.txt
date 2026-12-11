@@ -1,127 +1,140 @@
 ,124],[85,125]],[[73,142],[83,141]],[[71,165],[83,164]],[[128,133],[135,134]],[[139,163],[150,163]],[[168,174],[178,174]],[[186,176],[196,176]],0),
-    pose([49,106],[63,116],[[78,124],[85,125]],[[80,147],[100,147]],[[105,157],[116,157]],[[128,133],[135,134]],[[139,163],[150,163]],[[168,174],[178,174]],[[186,176],[196,176]],0)
-  ];
-  frameSets.reverseplank = [
-    // Bent knees and hands behind; hips lift from a seated start and lower again.
-    pose([55,93],[69,104],[[78,109],[85,109]],[[69,128],[77,129]],[[61,153],[70,153]],[[119,142],[127,142]],[[151,157],[158,157]],[[180,178],[188,178]],[[199,179],[207,179]],0),
-    pose([55,93],[69,104],[[78,109],[85,109]],[[69,128],[77,129]],[[61,153],[70,153]],[[119,119],[127,119]],[[151,145],[158,145]],[[180,178],[188,178]],[[199,179],[207,179]],0),
-    pose([55,93],[69,104],[[78,109],[85,109]],[[69,128],[77,129]],[[61,153],[70,153]],[[119,142],[127,142]],[[151,157],[158,157]],[[180,178],[188,178]],[[199,179],[207,179]],0)
-  ];
-  // Seated, hands-supported position; one straight leg lifts while the torso and pelvis stay fixed.
-  frameSets.seatedhipflexor = [
-    pose([56,78],[71,95],[[75,102],[83,105]],[[62,136],[72,139]],[[47,170],[61,173]],[[119,149],[126,152]],[[157,164],[161,169]],[[197,166],[203,173]],[[215,164],[221,172]],0),
-    pose([56,78],[71,95],[[75,102],[83,105]],[[62,136],[72,139]],[[47,170],[61,173]],[[119,149],[126,152]],[[157,164],[158,152]],[[197,166],[195,143]],[[215,164],[207,140]],0),
-    pose([56,78],[71,95],[[75,102],[83,105]],[[62,136],[72,139]],[[47,170],[61,173]],[[119,149],[126,152]],[[157,164],[161,169]],[[197,166],[203,173]],[[215,164],[221,172]],0)
-  ];
+pose([49,106],[63,116],[[78,124],[85,125]],[[80,147],[100,147]],[[105,157],[116,157]],[[128,133],[135,134]],[[139,163],[150,163]],[[168,174],[178,174]],[[186,176],[196,176]],0)
+];
+frameSets.reverseplank = [
+pose([55,93],[69,104],[[78,109],[85,109]],[[68,141],[76,143]],[[61,180],[70,180]],[[119,146],[127,146]],[[164,152],[170,153]],[[188,179],[195,179]],[[199,181],[206,181]],0),
+pose([55,93],[69,104],[[78,109],[85,109]],[[68,141],[76,143]],[[61,180],[70,180]],[[119,119],[127,119]],[[166,138],[172,139]],[[188,179],[195,179]],[[199,181],[206,181]],0),
+pose([55,93],[69,104],[[78,109],[85,109]],[[68,141],[76,143]],[[61,180],[70,180]],[[119,146],[127,146]],[[164,152],[170,153]],[[188,179],[195,179]],[[199,181],[206,181]],0)
+];
+frameSets.seatedhipflexor = [
+pose([56,78],[71,95],[[75,102],[83,105]],[[62,136],[72,139]],[[47,180],[61,180]],[[119,149],[126,152]],[[157,164],[162,165]],[[194,177],[201,180]],[[207,180],[215,183]],0),
+pose([56,78],[71,95],[[75,102],[83,105]],[[62,136],[72,139]],[[47,180],[61,180]],[[119,149],[126,152]],[[157,151],[162,165]],[[192,146],[201,180]],[[202,141],[215,183]],0),
+pose([56,78],[71,95],[[75,102],[83,105]],[[62,136],[72,139]],[[47,180],[61,180]],[[119,149],[126,152]],[[157,164],[162,165]],[[194,177],[201,180]],[[207,180],[215,183]],0)
+];
 
-  function el(name, attrs) {
-    const node = document.createElementNS(NS, name);
-    if (attrs) Object.keys(attrs).forEach(k => node.setAttribute(k, attrs[k]));
-    return node;
-  }
-  function linePath(a, b) { return `M${a[0]} ${a[1]} L${b[0]} ${b[1]}`; }
-  function mix(a, b, t) {
-    if (typeof a === 'number') return a + (b - a) * t;
-    return a.map((v, i) => mix(v, b[i], t));
-  }
-  function interpolate(a, b, t) {
-    const out = {};
-    Object.keys(a).forEach(k => out[k] = mix(a[k], b[k], t));
-    return out;
-  }
+function el(name, attrs) {
+const node = document.createElementNS(NS, name);
+if (attrs) Object.keys(attrs).forEach(k => node.setAttribute(k, attrs[k]));
+return node;
+}
+function linePath(a, b) { return `M${a[0]} ${a[1]} L${b[0]} ${b[1]}`; }
+function mix(a, b, t) {
+if (typeof a === 'number') return a + (b - a) * t;
+return a.map((v, i) => mix(v, b[i], t));
+}
+function interpolate(a, b, t) {
+const out = {};
+Object.keys(a).forEach(k => out[k] = mix(a[k], b[k], t));
+return out;
+}
 
-  function render(container, exerciseId) {
-    if (!container || typeof container.appendChild !== 'function') throw new TypeError('render requires a DOM container');
-    const id = String(exerciseId || '').toLowerCase().replace(/[^a-z]/g, '');
-    if (!frameSets[id]) throw new RangeError(`Unknown exerciseId: ${exerciseId}`);
-    const previous = instances.get(container);
-    if (previous) previous();
-    const [title, cue] = titles[id];
-    const svg = el('svg', {
-      viewBox: '0 0 240 220', role: 'img', 'aria-labelledby': `sd-title-${id} sd-desc-${id}`,
-      class: 'spooky-demo', focusable: 'false', preserveAspectRatio: 'xMidYMid meet'
-    });
-    svg.style.width = '100%';
-    svg.style.height = 'auto';
-    svg.style.display = 'block';
-    svg.style.maxWidth = '360px';
-    svg.style.marginInline = 'auto';
-    const titleNode = el('title', { id: `sd-title-${id}` }); titleNode.textContent = title;
-    const descNode = el('desc', { id: `sd-desc-${id}` }); descNode.textContent = `${cue} Animated, simple line illustration.`;
-    svg.append(titleNode, descNode);
-    const defs = el('defs');
-    const gradient = el('linearGradient', { id: `sd-bg-${id}`, x1: '0', y1: '0', x2: '1', y2: '1' });
-    gradient.append(el('stop', { offset: '0', 'stop-color': '#21152f' }), el('stop', { offset: '1', 'stop-color': '#10111e' }));
-    defs.append(gradient); svg.append(defs);
-    svg.append(el('rect', { x: 1, y: 1, width: 238, height: 218, rx: 19, fill: `url(#sd-bg-${id})`, stroke: '#65517a', 'stroke-width': 1.5 }));
-    svg.append(el('circle', { cx: 204, cy: 42, r: 17, fill: '#cab8ea', opacity: '.14' }));
-    svg.append(el('path', { d: 'M206 27a16 16 0 1 0 14 24 15 15 0 0 1-14-24', fill: '#e3d5ff', opacity: '.72' }));
-    [[26,49],[46,33],[184,76],[215,91],[33,105],[211,131]].forEach(([x,y],i) => svg.append(el('circle',{cx:x,cy:y,r:i%2?1.1:1.6,fill:'#c8a5f2',opacity:'.72'})));
-    const heading = el('text', { x: 16, y: 22, fill: '#f2eaff', 'font-size': 10, 'font-family': 'system-ui, sans-serif', 'font-weight': 700 }); heading.textContent = title; svg.append(heading);
-    // Wall and floor reference lines are visible only where the movement needs them.
-    if (id === 'wallpushup') svg.append(el('path', { d: 'M42 68V186', stroke: '#8f7da4', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: '.78' }));
-    if (id === 'boxalternategleg') {
-      svg.append(el('rect', { x: 42, y: 151, width: 67, height: 34, rx: 4, fill: '#352641', stroke: '#a98cbd', 'stroke-width': 2 }));
-      svg.append(el('path', { d: 'M42 151H109', stroke: '#d1b4e3', 'stroke-width': 3, 'stroke-linecap': 'round' }));
-    }
-    let equipmentCable = null, equipmentHandle = null;
-    if (id === 'pulldown') {
-      svg.append(el('path', { d: 'M204 38V164M169 35H205M111 139H148M117 139V151M144 139V151', fill: 'none', stroke: '#9a86ae', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
-      svg.append(el('circle', { cx: 177, cy: 43, r: 6, fill: '#29213a', stroke: '#c7addc', 'stroke-width': 2 }));
-      equipmentCable = el('path', { fill: 'none', stroke: '#d8c6e5', 'stroke-width': 1.6 });
-      equipmentHandle = el('path', { fill: 'none', stroke: '#e6b8dc', 'stroke-width': 4, 'stroke-linecap': 'round' });
-      svg.append(equipmentCable);
-    } else if (id === 'cablerow') {
-      svg.append(el('path', { d: 'M105 145H144M111 145V153M140 145V153M194 121V158M190 158H202', fill: 'none', stroke: '#9a86ae', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
-      equipmentCable = el('path', { fill: 'none', stroke: '#d8c6e5', 'stroke-width': 1.6 });
-      equipmentHandle = el('path', { fill: 'none', stroke: '#e6b8dc', 'stroke-width': 4, 'stroke-linecap': 'round' });
-      svg.append(equipmentCable);
-    }
-    svg.append(el('path', { d: 'M24 187H216', stroke: '#69577b', 'stroke-width': 2, 'stroke-linecap': 'round' }));
-    svg.append(el('ellipse', { cx: 122, cy: 186, rx: 47, ry: 4, fill: '#080811', opacity: '.5' }));
+function render(container, exerciseId) {
+if (!container || typeof container.appendChild !== 'function') throw new TypeError('render requires a DOM container');
+const id = String(exerciseId || '').toLowerCase().replace(/[^a-z]/g, '');
+if (!frameSets[id]) throw new RangeError(`Unknown exerciseId: ${exerciseId}`);
+const previous = instances.get(container);
+if (previous) previous();
+const [title, cue] = titles[id];
+const svg = el('svg', {
+viewBox: '0 0 240 220', role: 'img', 'aria-labelledby': `sd-title-${id} sd-desc-${id}`,
+class: 'spooky-demo', focusable: 'false', preserveAspectRatio: 'xMidYMid meet'
+});
+svg.style.width = '100%';
+svg.style.height = 'auto';
+svg.style.display = 'block';
+svg.style.maxWidth = '360px';
+svg.style.marginInline = 'auto';
+const titleNode = el('title', { id: `sd-title-${id}` }); titleNode.textContent = title;
+const descNode = el('desc', { id: `sd-desc-${id}` }); descNode.textContent = `${cue} Animated, simple line illustration.`;
+svg.append(titleNode, descNode);
+const defs = el('defs');
+const gradient = el('linearGradient', { id: `sd-bg-${id}`, x1: '0', y1: '0', x2: '1', y2: '1' });
+gradient.append(el('stop', { offset: '0', 'stop-color': '#21152f' }), el('stop', { offset: '1', 'stop-color': '#10111e' }));
+defs.append(gradient); svg.append(defs);
+svg.append(el('rect', { x: 1, y: 1, width: 238, height: 218, rx: 19, fill: `url(#sd-bg-${id})`, stroke: '#65517a', 'stroke-width': 1.5 }));
+svg.append(el('circle', { cx: 204, cy: 42, r: 17, fill: '#cab8ea', opacity: '.14' }));
+svg.append(el('path', { d: 'M206 27a16 16 0 1 0 14 24 15 15 0 0 1-14-24', fill: '#e3d5ff', opacity: '.72' }));
+[[26,49],[46,33],[184,76],[215,91],[33,105],[211,131]].forEach(([x,y],i) => svg.append(el('circle',{cx:x,cy:y,r:i%2?1.1:1.6,fill:'#c8a5f2',opacity:'.72'})));
+const heading = el('text', { x: 16, y: 22, fill: '#f2eaff', 'font-size': 10, 'font-family': 'system-ui, sans-serif', 'font-weight': 700 }); heading.textContent = title; svg.append(heading);
+if (id === 'wallpushup') svg.append(el('path', { d: 'M42 68V186', stroke: '#8f7da4', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: '.78' }));
+if (id === 'boxalternategleg') {
+svg.append(el('rect', { x: 42, y: 151, width: 67, height: 34, rx: 4, fill: '#352641', stroke: '#a98cbd', 'stroke-width': 2 }));
+svg.append(el('path', { d: 'M42 151H109', stroke: '#d1b4e3', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+}
+const matIds = new Set(['deadbug','hyperextension','bottomleglift','backbowpulls','clamshell','flutterkicks','proney','sidelift','floorpress','pronecurl','pronerow','kneerock','bridge','catcow','childpose','slidercurl','forearmkneelifts','heeltaps','bridgehold','bridgemarches','supinearmleg','kneelsideextend','weighteddeadbug','dumbbellpullover','cobrastretch','donkeysidekick','bridgeheellift','frogleglift','modifiedplank','reverseplank','seatedhipflexor']);
+if (matIds.has(id)) {
+const mat = el('g', { 'aria-hidden': 'true' });
+mat.append(el('rect', { x: 31, y: 178, width: 178, height: 11, rx: 5.5, fill: '#30243d', stroke: '#8d75a1', 'stroke-width': 1.2 }));
+mat.append(el('path', { d: 'M38 181H202', stroke: '#b29bc2', 'stroke-width': 0.8, opacity: '.42' }));
+svg.append(mat);
+}
+let equipmentCable = null, equipmentHandle = null;
+if (id === 'pulldown') {
+svg.append(el('path', { d: 'M204 38V164M169 35H205M111 139H148M117 139V151M144 139V151', fill: 'none', stroke: '#9a86ae', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+svg.append(el('circle', { cx: 177, cy: 43, r: 6, fill: '#29213a', stroke: '#c7addc', 'stroke-width': 2 }));
+equipmentCable = el('path', { fill: 'none', stroke: '#d8c6e5', 'stroke-width': 1.6 });
+equipmentHandle = el('path', { fill: 'none', stroke: '#e6b8dc', 'stroke-width': 4, 'stroke-linecap': 'round' });
+svg.append(equipmentCable);
+} else if (id === 'cablerow') {
+svg.append(el('path', { d: 'M105 145H144M111 145V153M140 145V153M194 121V158M190 158H202', fill: 'none', stroke: '#9a86ae', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+equipmentCable = el('path', { fill: 'none', stroke: '#d8c6e5', 'stroke-width': 1.6 });
+equipmentHandle = el('path', { fill: 'none', stroke: '#e6b8dc', 'stroke-width': 4, 'stroke-linecap': 'round' });
+svg.append(equipmentCable);
+}
+svg.append(el('path', { d: 'M24 187H216', stroke: '#69577b', 'stroke-width': 2, 'stroke-linecap': 'round' }));
+svg.append(el('ellipse', { cx: 122, cy: 186, rx: 47, ry: 4, fill: '#080811', opacity: '.5' }));
 
-    const figure = el('g', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-    const torso = el('path', { fill: 'none', stroke: '#e5a2d8', 'stroke-width': 18 });
-    const spine = el('path', { fill: 'none', stroke: '#ffd6ef', 'stroke-width': 2.4, opacity: '.72' });
-    const limbs = [];
-    for (let i=0;i<2;i++) {
-      for (const pair of [['sh','el'],['el','wr'],['hip','knee'],['knee','ankle'],['ankle','toe']]) {
-        const p = el('path', { fill: 'none', stroke: pair[0] === 'hip' || pair[0] === 'knee' || pair[0] === 'ankle' ? '#e5a2d8' : '#c797eb', 'stroke-width': pair[0] === 'ankle' ? 7 : 8 });
-        limbs.push({ node:p, a:pair[0], b:pair[1], i }); figure.append(p);
-      }
-    }
-    figure.append(torso, spine);
-    const head = el('circle', { r: 12, fill: '#e9b5df', stroke: '#ffd6ef', 'stroke-width': 2 });
-    const face = el('path', { fill: 'none', stroke: '#493454', 'stroke-width': 1.7, 'stroke-linecap':'round' });
-    figure.append(head, face);
-    const joints = [];
-    ['el','wr','knee','ankle'].forEach(key => [0,1].forEach(i => { const c=el('circle',{r:key==='wr'?2.3:2.8,fill:'#f3c3e6'}); joints.push({node:c,key,i}); figure.append(c); }));
-    svg.append(figure);
-    const dumbbell = ['weighteddeadbug','dumbbellpullover'].includes(id) ? el('g', { 'aria-hidden':'true', fill:'#d8c6e5', stroke:'#f2eaff', 'stroke-width':1.4, 'stroke-linecap':'round' }) : null;
-    if (dumbbell) { dumbbell.append(el('path',{d:'M-8 0H8',stroke:'#f2eaff','stroke-width':2.5})); dumbbell.append(el('rect',{x:-13,y:-4,width:4,height:8,rx:1})); dumbbell.append(el('rect',{x:9,y:-4,width:4,height:8,rx:1})); svg.append(dumbbell); }
-    const resistanceBand = id === 'seatedhipflexor' ? el('path', { fill: 'none', stroke: '#d4a7ff', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-dasharray': '3 2' }) : null;
-    if (resistanceBand) svg.append(resistanceBand);
-    if (equipmentHandle) svg.append(equipmentHandle);
-    const caption = el('text', { x: 120, y: 207, fill: '#d7c7e6', 'font-size': 8.2, 'font-family': 'system-ui, sans-serif', 'text-anchor': 'middle' }); caption.textContent = cue; svg.append(caption);
-    container.replaceChildren(svg);
+const figure = el('g', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+const torso = el('path', { fill: 'none', stroke: '#e5a2d8', 'stroke-width': 18 });
+const spine = el('path', { fill: 'none', stroke: '#ffd6ef', 'stroke-width': 2.4, opacity: '.72' });
+const limbs = [];
+for (let i=0;i<2;i++) {
+for (const pair of [['sh','el'],['el','wr'],['hip','knee'],['knee','ankle'],['ankle','toe']]) {
+const p = el('path', { fill: 'none', stroke: pair[0] === 'hip' || pair[0] === 'knee' || pair[0] === 'ankle' ? '#e5a2d8' : '#c797eb', 'stroke-width': pair[0] === 'ankle' ? 7 : 8 });
+limbs.push({ node:p, a:pair[0], b:pair[1], i }); figure.append(p);
+}
+}
+figure.append(torso, spine);
+const head = el('circle', { r: 12, fill: '#e9b5df', stroke: '#ffd6ef', 'stroke-width': 2 });
+const face = el('path', { fill: 'none', stroke: '#493454', 'stroke-width': 1.7, 'stroke-linecap':'round' });
+figure.append(head, face);
+const joints = [];
+['el','wr','knee','ankle'].forEach(key => [0,1].forEach(i => { const c=el('circle',{r:key==='wr'?2.3:2.8,fill:'#f3c3e6'}); joints.push({node:c,key,i}); figure.append(c); }));
+svg.append(figure);
+const dumbbell = ['weighteddeadbug','dumbbellpullover'].includes(id) ? el('g', { 'aria-hidden':'true', fill:'#d8c6e5', stroke:'#f2eaff', 'stroke-width':1.4, 'stroke-linecap':'round' }) : null;
+if (dumbbell) { dumbbell.append(el('path',{d:'M-8 0H8',stroke:'#f2eaff','stroke-width':2.5})); dumbbell.append(el('rect',{x:-13,y:-4,width:4,height:8,rx:1})); dumbbell.append(el('rect',{x:9,y:-4,width:4,height:8,rx:1})); svg.append(dumbbell); }
+const resistanceBand = id === 'seatedhipflexor' ? el('path', { fill: 'none', stroke: '#d4a7ff', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': '3 2' }) : null;
+if (resistanceBand) svg.append(resistanceBand);
+const contactHands = ['reverseplank','seatedhipflexor'].includes(id) ? el('g', { 'aria-hidden': 'true', fill: 'none', stroke: '#f0c8e4', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) : null;
+if (contactHands) { contactHands.append(el('path'), el('path')); svg.append(contactHands); }
+if (equipmentHandle) svg.append(equipmentHandle);
+const caption = el('text', { x: 120, y: 207, fill: '#d7c7e6', 'font-size': 8.2, 'font-family': 'system-ui, sans-serif', 'text-anchor': 'middle' }); caption.textContent = cue; svg.append(caption);
+container.replaceChildren(svg);
 
-    function draw(p) {
-      const s = p.sh, h = p.hip;
-      const midX = (s[0][0] + s[1][0] + h[0][0] + h[1][0]) / 4;
-      const midY = (s[0][1] + s[1][1] + h[0][1] + h[1][1]) / 4 + p.arch;
-      const start = [(s[0][0]+s[1][0])/2, (s[0][1]+s[1][1])/2];
-      const end = [(h[0][0]+h[1][0])/2, (h[0][1]+h[1][1])/2];
-      const torsoD = `M${start[0]} ${start[1]} Q${midX} ${midY} ${end[0]} ${end[1]}`;
-      torso.setAttribute('d', torsoD); spine.setAttribute('d', torsoD);
-      if (equipmentCable) {
-        const handleMid = [(p.wr[0][0] + p.wr[1][0]) / 2, (p.wr[0][1] + p.wr[1][1]) / 2];
-        equipmentCable.setAttribute('d', linePath(id === 'pulldown' ? [177, 43] : [193, 128], handleMid));
-        equipmentHandle.setAttribute('d', linePath(p.wr[0], p.wr[1]));
-      }
-      limbs.forEach(({node,a,b,i}) => node.setAttribute('d', linePath(p[a][i],p[b][i])));
-      if (dumbbell) { const a=p.wr[0],b=p.wr[1],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI; dumbbell.setAttribute('transform',`translate(${x} ${y}) rotate(${angle})`); }
-      if (resistanceBand) {
-        const [a0,a1] = p.ankle, [t0,t1] = p.toe;
-        resistanceBand.setAttribute('d', `M${a0[0]} ${a0[1]} Q${a0[0]+5} ${a0[1]+8} ${t0[0]} ${t0[1]} Q${(t0[0]+t1[0])/2} ${(t0[1]+t1[1])/2+7} ${t1[0]} ${t1[1]} Q${t1[0]-5} ${t1[1]-8} ${a1[0]} ${a1[1]} Q${(a0[0]+a1[0])/2} ${(a0[1]+a1[1])/2-8} ${a0[0]} ${a0[1]}`);
-      }
-      head.setAttribute('cx',p.head[0])
+function draw(p) {
+const s = p.sh, h = p.hip;
+const midX = (s[0][0] + s[1][0] + h[0][0] + h[1][0]) / 4;
+const midY = (s[0][1] + s[1][1] + h[0][1] + h[1][1]) / 4 + p.arch;
+const start = [(s[0][0]+s[1][0])/2, (s[0][1]+s[1][1])/2];
+const end = [(h[0][0]+h[1][0])/2, (h[0][1]+h[1][1])/2];
+const torsoD = `M${start[0]} ${start[1]} Q${midX} ${midY} ${end[0]} ${end[1]}`;
+torso.setAttribute('d', torsoD); spine.setAttribute('d', torsoD);
+if (equipmentCable) {
+const handleMid = [(p.wr[0][0] + p.wr[1][0]) / 2, (p.wr[0][1] + p.wr[1][1]) / 2];
+equipmentCable.setAttribute('d', linePath(id === 'pulldown' ? [177, 43] : [193, 128], handleMid));
+equipmentHandle.setAttribute('d', linePath(p.wr[0], p.wr[1]));
+}
+limbs.forEach(({node,a,b,i}) => node.setAttribute('d', linePath(p[a][i],p[b][i])));
+if (dumbbell) { const a=p.wr[0],b=p.wr[1],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI; dumbbell.setAttribute('transform',`translate(${x} ${y}) rotate(${angle})`); }
+if (resistanceBand) {
+const [a0,a1] = p.ankle, [t0,t1] = p.toe;
+resistanceBand.setAttribute('d', `M${a0[0]} ${a0[1]} Q${a0[0]+4} ${a0[1]+6} ${t0[0]} ${t0[1]} Q${(t0[0]+t1[0])/2} ${(t0[1]+t1[1])/2+5} ${t1[0]} ${t1[1]} Q${t1[0]-4} ${t1[1]-6} ${a1[0]} ${a1[1]} Q${(a0[0]+a1[0])/2} ${(a0[1]+a1[1])/2-6} ${a0[0]} ${a0[1]}`);
+}
+if (contactHands) {
+p.wr.forEach(([x,y],i) => {
+const fingerSpread = i === 0 ? -1 : 1;
+contactHands.children[i].setAttribute('d', `M${x} ${y} l-5 1 m1 -1 l-3 -3 m4 3 l-2 -4 m5 4 l0 -4`);
+contactHands.children[i].setAttribute('transform', `translate(0 ${fingerSpread * 2})`);
+});
+}
+head.setAttribute('cx',p.head[0])
