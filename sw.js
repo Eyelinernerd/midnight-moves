@@ -1,5 +1,5 @@
 /* Midnight Moves offline cache. Bump CACHE_VERSION whenever the app assets change. */
-const CACHE_VERSION = "midnight-moves-static-20261210-animations-1";
+const CACHE_VERSION = "midnight-moves-static-20261211-remaining-demos-1";
 const CACHE_PREFIX = "midnight-moves-static-";
 const APP_SCOPE = new URL("./", self.registration.scope);
 const ASSETS = [
