@@ -1,0 +1,10 @@
+not force the shoulders.'+doseNote},kaylaExcerpt],
+ [{name:'Donkey kick to side-knee raise',demo:'donkeysidekick',manual:true,cue:'On hands and knees, lift one bent leg behind, open the knee gently to the side, then return.'+doseNote},kaylaExcerpt],
+ [{name:'Hip bridge heel lift',demo:'bridgeheellift',manual:true,cue:'Lift into a comfortable bridge, raise and lower your heels with control, then lower your hips.'+doseNote},irinaExcerpt],
+ [{name:'Frog leg lift',demo:'frogleglift',manual:true,cue:'Prone with knees softly bent outward, lift the thighs a little and lower without forcing the range.'+doseNote},irinaExcerpt],
+ [{name:'Supported reclined hero',demo:'reclinedhero',manual:true,cue:'Kneel only if comfortable; lean back a little with hand support. Skip for knee or back discomfort.'+doseNote},shannonExcerpt],
+ [{name:'Modified plank up-and-down',demo:'modifiedplank',manual:true,cue:'Keep knees down as you move forearms to hands and back; alternate the lead arm and keep the hips steady.'+doseNote},unknownExcerpt],
+ [{name:'Reverse plank · bent-knee variation',demo:'reverseplank',manual:true,cue:'From seated with bent knees and feet planted, lift hips gently through a comfortable range.'+doseNote},unknownExcerpt]
+]) {m.cue += ' Source: ' + g.name + '.'; addLibraryEntry(m,g);}
+const cobraExcerpt={id:'longvid_cobra_190_230_540_580',name:'Long video excerpts · cobra · 190–230s and 540–580s',category:'Video excerpt · library only',sources:[longVideoSource('@coachkaylajade · 190–230s'),longVideoSource('@shannon_stretches · 540–580s')]};
+addLibraryEntry({name:'Cobra stretch',demo:'cobrastretch',manual:true,cue:'Lie prone and gently press your chest up, keeping the hips down and stopping before any back discomfort.'+doseNote+' Sources: @coachkaylajade and @shannon_stretches.'},cobraExcerpt);
