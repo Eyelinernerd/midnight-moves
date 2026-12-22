@@ -1,18 +1,29 @@
 /* Midnight Moves offline cache. Bump CACHE_VERSION whenever the app assets change. */
-const CACHE_VERSION = "midnight-moves-static-20261211-remaining-demos-1";
+const CACHE_VERSION = "midnight-moves-static-20261222-workout-tidy-1";
 const CACHE_PREFIX = "midnight-moves-static-";
 const APP_SCOPE = new URL("./", self.registration.scope);
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icons/icon.svg", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png",
-  "./app-chunks/part-00.txt", "./app-chunks/part-01.txt", "./app-chunks/part-02.txt",
-  "./app-chunks/part-03.txt", "./app-chunks/part-03a.txt", "./app-chunks/part-03b.txt",
-  "./app-chunks/part-04.txt", "./app-chunks/part-05.txt", "./app-chunks/part-06.txt",
-  "./app-chunks/part-07.txt", "./app-chunks/part-08.txt", "./app-chunks/part-08a.txt",
-  "./app-chunks/part-08b.txt", "./app-chunks/part-09.txt", "./app-chunks/part-10.txt",
-  "./app-chunks/part-11.txt", "./app-chunks/part-12.txt", "./app-chunks/part-13.txt",
-  "./app-chunks/pausefix-04.txt", "./app-chunks/pausefix-05.txt",
-  "./app-chunks/pausefix-11.txt", "./app-chunks/pausefix-12.txt", "./app-chunks/pausefix-13.txt"
+  "./app-chunks/workout-tidy-00.txt",
+  "./app-chunks/workout-tidy-01.txt",
+  "./app-chunks/workout-tidy-02.txt",
+  "./app-chunks/workout-tidy-03.txt",
+  "./app-chunks/workout-tidy-04.txt",
+  "./app-chunks/workout-tidy-05.txt",
+  "./app-chunks/workout-tidy-06.txt",
+  "./app-chunks/workout-tidy-07.txt",
+  "./app-chunks/workout-tidy-08.txt",
+  "./app-chunks/workout-tidy-09.txt",
+  "./app-chunks/workout-tidy-10.txt",
+  "./app-chunks/workout-tidy-11.txt",
+  "./app-chunks/workout-tidy-12.txt",
+  "./app-chunks/workout-tidy-13.txt",
+  "./app-chunks/workout-tidy-14.txt",
+  "./app-chunks/workout-tidy-15.txt",
+  "./app-chunks/workout-tidy-16.txt",
+  "./app-chunks/workout-tidy-17.txt",
+  "./app-chunks/workout-tidy-18.txt"
 ];
 const assetURL = path => new URL(path, APP_SCOPE).href;
 const inScope = url => url.origin === APP_SCOPE.origin && url.pathname.startsWith(APP_SCOPE.pathname);
