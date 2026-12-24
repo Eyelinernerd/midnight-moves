@@ -1,0 +1,49 @@
+secure, comfortable setup. Exact band placement and source dose remain unverified.']
+});
+function fillInstructions(el,m){el.replaceChildren();for(const text of instructionsFor(m)){const li=document.createElement('li');li.textContent=String(text);el.appendChild(li)}el.classList.toggle('hidden',!el.childElementCount)}
+function safeHttpUrl(value){try{const u=new URL(String(value||''),location.href);return /^https?:$/.test(u.protocol)?u.href:''}catch(_){return ''}}
+function clearBuiltinCue(m){if(m.demo==='kneelsideextend')m.demo='';const steps=instructionsFor(m); if(steps.length && (sourceMoveInstructions[m.name] || /shown|visible|clip|longer video|from the @lils|clearly identifiable|placeholder/i.test(m.cue||''))) m.cue=steps.slice(0,2).join(' '); return m;}
+for(const w of presets) for(const m of w.moves) clearBuiltinCue(m);
+Object.assign(ex,{
+ balletsidelegraise:{name:'Pointed side-lying leg lifts and pulses',cue:'Keep the upper leg long and pointed; raise and lower with your pelvis steady.'},
+ singlelegbridgealternating:{name:'Alternating single-leg bridges',cue:'Lift the hips and alternate a small foot lift while keeping the pelvis level.'},
+ balletsideextension:{name:'Standing ballet side extension',cue:'Stand tall; extend a straight pointed leg gently to the side and return. Hold support if useful.'},
+ seatedbandoverhead:{name:'Kneeling heel-sit band overhead raise',cue:'Sit upright on your heels. Hold the band wide in both hands; raise both arms overhead, then bend your elbows and lower the band behind your head to a wide W at shoulder level. Return overhead. The clip gives no count or duration.'},
+ kneelingbandpullapart:{name:'Kneeling heel-sit band pull-apart',cue:'Sit upright on your heels with the band behind your upper back. From a wide bent-elbow position, pull both hands outward at shoulder height, then return to bent elbows. The clip gives no count or duration.'},
+ kneelingbandalternatereach:{name:'Kneeling heel-sit diagonal band reach',cue:'Sit upright on your heels. Keeping the band held in both hands, reach one arm diagonally overhead while the other stays lower and reaches out to the side; return to the wide shoulder-level position. The clip shows a diagonal reach, but does not clearly establish whether to alternate sides or give a count or duration.'},
+ quadrupedbentkickback:{name:'Bent-knee quadruped kickbacks',cue:'On hands and knees, keep one knee bent and press the thigh back. Reel shows ankle weights; thigh loop is optional.'},
+ quadrupedstraightkickback:{name:'Straight-leg quadruped kickbacks',cue:'On hands and knees, extend one leg back and lift with your trunk steady.'},
+ quadrupedkneedrive:{name:'Quadruped kickback with knee drive',cue:'Extend the leg back, then draw the knee forward underneath you. Source side-count is unclear.'},
+ quadrupedsidepulse:{name:'Straight-leg quadruped side lifts',cue:'On hands and knees, lift one straight leg out to the side and lower with control. 20 repetitions are shown; whether that count is per side or total is unclear.'}
+});
+const reelRoutines=[
+{id:'reel_ballet_20261224',name:'Nutcracker Ballet Lower-Body Sequence',category:'Lower body',desc:'Glutes · Hip abductors · Hamstrings',targets:['Glutes','Hip abductors','Hamstrings'],rest:0,moves:[
+{name:'Pointed side-lying leg lifts and pulses',demo:'balletsidelegraise',mode:'manual',manual:true,cue:'Point and lengthen the upper leg; lift, lower and add the small pulses shown. The reel gives no count or duration.'},
+{name:'Alternating single-leg bridges',demo:'singlelegbridgealternating',mode:'manual',manual:true,cue:'Lift into a bridge and alternate one small foot lift at a time, keeping hips level. The reel gives no count or duration.'},
+{name:'Standing ballet side extension',demo:'balletsideextension',mode:'manual',manual:true,perSide:true,cue:'Extend a straight pointed leg gently to the side and return. Switch sides. The unclear ending is not added as a separate movement.'}
+]},
+{id:'reel_band_20261224',name:'Kneeling Heel-Sit Band Sequence',category:'Upper body',desc:'Shoulders · Upper back · Arms',targets:['Shoulders','Upper back','Upper arms'],rest:0,moves:[
+{name:'Kneeling heel-sit band overhead raise',demo:'seatedbandoverhead',mode:'manual',manual:true,cue:'Sit upright on your heels. Hold the band wide in both hands; raise both arms overhead, then bend your elbows and lower the band behind your head to a wide W at shoulder level. Return overhead. The clip gives no count or duration.'},
+{name:'Kneeling heel-sit band pull-apart',demo:'kneelingbandpullapart',mode:'manual',manual:true,cue:'Sit upright on your heels with the band behind your upper back. From a wide bent-elbow position, pull both hands outward at shoulder height, then return to bent elbows. The clip gives no count or duration.'},
+{name:'Kneeling heel-sit diagonal band reach',demo:'kneelingbandalternatereach',mode:'manual',manual:true,cue:'Sit upright on your heels. Keeping the band held in both hands, reach one arm diagonally overhead while the other stays lower and reaches out to the side; return to the wide shoulder-level position. The clip shows a diagonal reach, but does not clearly establish whether to alternate sides or give a count or duration.'}
+]},
+{id:'reel_quadruped_20261224',name:'Quadruped Weighted Leg Series',category:'Lower body',desc:'Glutes · Hamstrings · Hip abductors',targets:['Glutes','Hamstrings','Hip abductors'],rest:0,moves:[
+{name:'Bent-knee quadruped kickbacks',demo:'quadrupedbentkickback',mode:'manual',manual:true,sets:1,reps:20,perSide:true,cue:'Use ankle weights as shown if comfortable; the thigh loop is optional. Keep the back steady. 20 repetitions each side.'},
+{name:'Straight-leg quadruped kickbacks',demo:'quadrupedstraightkickback',mode:'manual',manual:true,sets:1,reps:20,perSide:true,cue:'Extend the leg behind you without arching. 20 repetitions each side.'},
+{name:'Quadruped kickback with knee drive',demo:'quadrupedkneedrive',mode:'manual',manual:true,sets:1,reps:20,doseNote:'20 reps shown · side-count unclear',cue:'Kick back then draw the knee forward. 20 repetitions shown; per-side or total is unclear.'},
+{name:'Straight-leg quadruped side lifts',demo:'quadrupedsidepulse',mode:'manual',manual:true,sets:1,reps:20,doseNote:'20 reps shown · side-count unclear',cue:'Lift one straight leg out to the side and lower with control. 20 repetitions are shown; whether that is per side or total is unclear.'}
+]}
+];
+for(const w of reelRoutines)presets.push(w);
+const library=[];
+function addLibraryEntry(move,workout){if(!move||typeof move!=='object'||!move.name)return;const m={...move},id=String(move.demo||'');if(!custom.includes(workout))clearBuiltinCue(m);if(id==='mirrordrill'||!window.SpookyDemos.exerciseIds.includes(id))m.demo='';m.mode=inferMode(m);if(workout)m.sourceWorkout={id:workout.id||'',name:workout.name||'',category:workout.category||'',sources:Array.isArray(workout.sources)?workout.sources.map(x=>({...x})):[],link:workout.link||''};const key=[m.name,m.demo||'',m.cue||'',workout?.id||''].join('¦');if(library.some(x=>x._key===key))return;m._key=key;library.push(m)}
+for(const w of presets)if(validWorkout(w))for(const m of w.moves)addLibraryEntry(m,w);
+
+for(const [id,x] of Object.entries(ex))if(!library.some(m=>m.name===x.name&&m.demo===id))addLibraryEntry({name:x.name,demo:id,cue:x.cue,mode:'timed',seconds:45},{id:'exercise_demo',name:'Built-in demo library',category:'Built-in move'});
+const liveFloorSource={id:'lying_model_live',name:'Previous app-added exercise library',category:'App-added moves · not creator recommendations',sources:[]};
+const previousLiveMoves=[
+{name:'Warm-up: slow breathing and knee rocks',seconds:60,demo:'kneerock',warm:true,cue:'On your back, knees bent and feet down. Breathe easily and gently rock knees in a small comfortable range.'},
+{name:'Warm-up: easy heel taps',seconds:60,demo:'heeltaps',warm:true,cue:'On your back, alternate slow heel taps. Keep both feet down and march gently instead if easier.'},
+{name:'Warm-up: easy bridges',seconds:60,demo:'bridge',warm:true,cue:'Lift and lower hips slowly through a small comfortable range.'},
+{name:'Warm-up: easy arm presses',seconds:60,demo:'floorpress',warm:true,cue:'Without weights, press arms gently upwards and lower them.'},
+{name:'Warm-up
