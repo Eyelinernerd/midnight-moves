@@ -1,16 +1,16 @@
 /* Midnight Moves offline cache. Bump CACHE_VERSION whenever the app assets change. */
-const CACHE_VERSION = "midnight-moves-static-y2k-style-only-20261224-1";
+const CACHE_VERSION = "midnight-moves-static-band-y2k-20261224-3";
 const CACHE_PREFIX = "midnight-moves-static-";
 const APP_SCOPE = new URL("./", self.registration.scope);
 // Keep this release directory immutable. For future app builds, publish a new directory and update this ID.
-const CHUNK_RELEASE = "mm-20261224-three-reels-full-sets-2";
+const CHUNK_RELEASE = "mm-20261224-band-y2k-3";
 const CHUNK_ASSETS = Array.from({length: 28}, (_, i) =>
   `./app-chunks/releases/${CHUNK_RELEASE}/workout-tidy-${String(i).padStart(2, "0")}.txt`
 );
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icons/icon.svg", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png",
-  "./app-chunks/releases/mm-20261224-y2k-style-only-1/base.css", "./app-chunks/releases/mm-20261224-y2k-style-only-1/studio.css", "./app-chunks/releases/mm-20261224-y2k-style-only-1/y2k-1.css", "./app-chunks/releases/mm-20261224-y2k-style-only-1/y2k-2.css",
+  `./app-chunks/releases/${CHUNK_RELEASE}/base.css`, `./app-chunks/releases/${CHUNK_RELEASE}/y2k-1.css`, `./app-chunks/releases/${CHUNK_RELEASE}/y2k-2.css`,
   ...CHUNK_ASSETS
 ];
 const assetURL = path => new URL(path, APP_SCOPE).href;
