@@ -1,0 +1,231 @@
+/*
+ * Eyelinernerd Studio visual skin for Midnight Moves
+ * Standalone/offline CSS only. No fonts, images, scripts, or network requests.
+ * To preview in a copy of the app, link this stylesheet AFTER the app's inline
+ * <style> block: <link rel="stylesheet" href="./midnight-moves-brand-override.css">
+ * The app markup and its workout logic are intentionally untouched.
+ */
+:root {
+  color-scheme: dark;
+  --bg: #160d24;
+  --panel: #211829;
+  --line: #9875b5;
+  --text: #f7efff;
+  --muted: #d5c4e5;
+  --accent: #d7c4f0;
+  --pink: #f3b7dc;
+  --studio-dark: #281638;
+  --studio-light: #d7c4f0;
+  --studio-ink: #281638;
+  --studio-border: #a184bb;
+  --studio-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --studio-serif: Georgia, "Times New Roman", serif;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(rgba(215, 196, 240, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(215, 196, 240, .035) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 0%, #39234a 0%, var(--bg) 68%);
+  background-size: 28px 28px, 28px 28px, auto;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+main.shell {
+  color: var(--text);
+  background: linear-gradient(180deg, rgba(54, 33, 70, .96), rgba(22, 13, 36, .985) 34%);
+  border: 1px solid var(--studio-border);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 3px rgba(215, 196, 240, .07), 0 0 22px rgba(190, 137, 224, .12);
+}
+
+.brand {
+  color: #fff4ff;
+  font-family: var(--studio-mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-shadow: 0 0 9px rgba(243, 183, 220, .48);
+}
+
+h2,
+.card-title,
+#editHeading,
+#detailTitle,
+#runTitle {
+  font-family: var(--studio-serif);
+  letter-spacing: -.025em;
+  text-shadow: 1px 2px 0 rgba(156, 123, 184, .28);
+}
+
+.welcome {
+  color: var(--studio-ink);
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.2), transparent 58%),
+    var(--studio-light);
+  border: 1px solid #c9addf;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 3px rgba(40, 22, 56, .08), 0 0 16px rgba(215, 196, 240, .12);
+}
+
+.welcome .moon,
+.welcome h2,
+.welcome .subtitle {
+  color: var(--studio-ink);
+}
+
+.welcome .moon {
+  text-shadow: 0 0 12px rgba(122, 74, 153, .3);
+}
+
+.subtitle,
+.small,
+.tiny,
+.label,
+.warning,
+.workout small,
+.library-item .meta {
+  color: var(--muted);
+}
+
+.card-title {
+  color: #fff4ff;
+}
+
+.chip,
+.round-picker,
+.cue,
+.exercise-row,
+.library-item {
+  color: var(--text);
+  background-color: #2a1c36;
+  border-color: #74578c;
+  border-radius: 3px;
+}
+
+.chip {
+  color: #f2dafa;
+  font-family: var(--studio-mono);
+  letter-spacing: .025em;
+}
+
+.list .workout {
+  color: var(--text);
+  background: linear-gradient(115deg, rgba(215,196,240,.075), transparent 65%), #211829;
+  border: 1px solid #9875b5;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px rgba(215,196,240,.045);
+}
+
+.workout strong {
+  color: #fff4ff;
+}
+
+.arrow,
+button.text,
+summary,
+.feedback {
+  color: var(--pink);
+}
+
+button {
+  color: var(--studio-ink);
+  background: linear-gradient(180deg, #eadbfa, #cdb5e8);
+  border: 1px solid #f3e8ff;
+  border-radius: 3px;
+  box-shadow: 2px 2px 0 #7f5a9b;
+}
+
+button.secondary {
+  color: #fff4ff;
+  background: linear-gradient(180deg, #3a2948, #2c1e3d);
+  border-color: #a68abb;
+  box-shadow: 2px 2px 0 #68477e;
+}
+
+button.text {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+button:disabled {
+  box-shadow: none;
+}
+
+input,
+select,
+textarea,
+.move-controls input,
+.move-controls select {
+  color: var(--text);
+  background-color: #1b1225;
+  border: 1px solid #9875b5;
+  border-radius: 3px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #bba8cc;
+  opacity: 1;
+}
+
+.timer {
+  color: #ead8ff;
+  text-shadow: 0 0 18px rgba(215, 196, 240, .24);
+}
+
+.progress {
+  accent-color: #d7c4f0;
+}
+
+.warning {
+  border-left-color: var(--pink);
+}
+
+.stage {
+  background: #1b1225;
+  border: 1px solid #74578c;
+  border-radius: 3px;
+}
+
+#homeList,
+#detailExercises,
+#exerciseLibrary,
+#editMoves {
+  scrollbar-color: #9875b5 #1b1225;
+}
+
+:where(button, input, select, textarea, summary, .workout):focus-visible {
+  outline: 3px solid #f3b7dc;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(22, 13, 36, .9);
+}
+
+/* Keep the streak helper readable on the intentionally pale welcome panel. */
+#workoutStreakCard .small {
+  color: var(--studio-ink);
+}
+
+/* Native disclosure summaries are the editor's expand/collapse controls. */
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
