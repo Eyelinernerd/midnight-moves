@@ -1,0 +1,290 @@
+ead = el('circle', { r: 12, fill: '#e9b5df', stroke: '#ffd6ef', 'stroke-width': 2 });
+const face = el('path', { fill: 'none', stroke: '#493454', 'stroke-width': 1.7, 'stroke-linecap':'round' });
+figure.append(head, face);
+const joints = [];
+['el','wr','knee','ankle'].forEach(key => [0,1].forEach(i => { const c=el('circle',{r:key==='wr'?2.3:2.8,fill:'#f3c3e6'}); joints.push({node:c,key,i}); figure.append(c); }));
+svg.append(figure);
+const dumbbell = ['weighteddeadbug','dumbbellpullover'].includes(id) ? el('g', { 'aria-hidden':'true', fill:'#d8c6e5', stroke:'#f2eaff', 'stroke-width':1.4, 'stroke-linecap':'round' }) : null;
+if (dumbbell) { dumbbell.append(el('path',{d:'M-8 0H8',stroke:'#f2eaff','stroke-width':2.5})); dumbbell.append(el('rect',{x:-13,y:-4,width:4,height:8,rx:1})); dumbbell.append(el('rect',{x:9,y:-4,width:4,height:8,rx:1})); svg.append(dumbbell); }
+const resistanceBand = id === 'seatedhipflexor' ? el('path', { fill: 'none', stroke: '#d4a7ff', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': '3 2' }) : null;
+if (resistanceBand) svg.append(resistanceBand);
+const bandOverlay = ['bandedsidelegraise','bandedglutebridge','bandedquadrupedkickback','bandedseatedkneeextension'].includes(id) ? el('g', { 'aria-hidden':'true', fill:'none', stroke:'#d4a7ff', 'stroke-width':3, 'stroke-linecap':'round', 'stroke-linejoin':'round', 'stroke-dasharray':'4 2' }) : null;
+if (bandOverlay) { bandOverlay.append(el('path'),el('path')); svg.append(bandOverlay); }
+const contactHands = ['reverseplank','seatedhipflexor','bandedquadrupedkickback','bandedseatedkneeextension'].includes(id) ? el('g', { 'aria-hidden': 'true', fill: 'none', stroke: '#f0c8e4', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) : null;
+if (contactHands) { contactHands.append(el('path'), el('path')); svg.append(contactHands); }
+if (equipmentHandle) svg.append(equipmentHandle);
+const caption = el('text', { x: 120, y: 208, fill: '#d7c7e6', 'font-size': 7.1, 'font-family': 'system-ui, sans-serif', 'text-anchor': 'middle' });
+wrapSvgLabel(caption, cue, 48, 9); svg.append(caption);
+container.replaceChildren(svg);
+
+function draw(p) {
+const s = p.sh, h = p.hip;
+const midX = (s[0][0] + s[1][0] + h[0][0] + h[1][0]) / 4;
+const midY = (s[0][1] + s[1][1] + h[0][1] + h[1][1]) / 4 + p.arch;
+const start = [(s[0][0]+s[1][0])/2, (s[0][1]+s[1][1])/2];
+const end = [(h[0][0]+h[1][0])/2, (h[0][1]+h[1][1])/2];
+const torsoD = `M${start[0]} ${start[1]} Q${midX} ${midY} ${end[0]} ${end[1]}`;
+torso.setAttribute('d', torsoD); spine.setAttribute('d', torsoD);
+if (equipmentCable) {
+const handleMid = [(p.wr[0][0] + p.wr[1][0]) / 2, (p.wr[0][1] + p.wr[1][1]) / 2];
+equipmentCable.setAttribute('d', linePath(id === 'pulldown' ? [177, 43] : [193, 128], handleMid));
+equipmentHandle.setAttribute('d', linePath(p.wr[0], p.wr[1]));
+}
+limbs.forEach(({node,a,b,i}) => node.setAttribute('d', linePath(p[a][i],p[b][i])));
+if (dumbbell) { const a=p.wr[0],b=p.wr[1],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI; dumbbell.setAttribute('transform',`translate(${x} ${y}) rotate(${angle})`); }
+if (resistanceBand) {
+const [a0,a1] = p.ankle, [t0,t1] = p.toe;
+resistanceBand.setAttribute('d', `M${a0[0]} ${a0[1]} Q${a0[0]+4} ${a0[1]+6} ${t0[0]} ${t0[1]} Q${(t0[0]+t1[0])/2} ${(t0[1]+t1[1])/2+5} ${t1[0]} ${t1[1]} Q${t1[0]-4} ${t1[1]-6} ${a1[0]} ${a1[1]} Q${(a0[0]+a1[0])/2} ${(a0[1]+a1[1])/2-6} ${a0[0]} ${a0[1]}`);
+}
+if (contactHands) {
+p.wr.forEach(([x,y],i) => {
+const fingerSpread = i === 0 ? -1 : 1;
+contactHands.children[i].setAttribute('d', `M${x} ${y} l-5 1 m1 -1 l-3 -3 m4 3 l-2 -4 m5 4 l0 -4`);
+contactHands.children[i].setAttribute('transform', `translate(0 ${fingerSpread * 2})`);
+});
+}
+if (bandOverlay) {
+ const paths=[...bandOverlay.children];
+ const loopAt=(a,b,t)=>{const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,tx=dx/len,ty=dy/len;return `M${x-tx*3} ${y-ty*3} C${x-tx*3+nx*5} ${y-ty*3+ny*5} ${x+tx*3+nx*5} ${y+ty*3+ny*5} ${x+tx*3} ${y+ty*3} C${x+tx*3-nx*5} ${y+ty*3-ny*5} ${x-tx*3-nx*5} ${y-ty*3-ny*5} ${x-tx*3} ${y-ty*3}`};
+ if(id==='bandedsidelegraise'||id==='bandedglutebridge') p.hip.forEach((hip,i)=>paths[i].setAttribute('d',loopAt(hip,p.knee[i],id==='bandedglutebridge'?.72:.55)));
+ else {const a=p.ankle[0],b=p.ankle[1],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];paths[0].setAttribute('d',`M${a[0]} ${a[1]} Q${mid[0]} ${mid[1]-8} ${b[0]} ${b[1]}`);paths[1].setAttribute('d',loopAt(b,p.toe[1],.22));}
+}
+head.setAttribute('cx',p.head[0]); head.setAttribute('cy',p.head[1]);
+      // Tiny face mark, deliberately abstract and non-gory.
+      face.setAttribute('d', `M${p.head[0]-4} ${p.head[1]+2}q2 2 4 0m2 0q2 2 4 0`);
+      joints.forEach(({node,key,i}) => { node.setAttribute('cx',p[key][i][0]); node.setAttribute('cy',p[key][i][1]); });
+    }
+
+    const frames = frameSets[id];
+    let raf = 0, stopped = false, startAt = 0, paused = false, pausedAt = 0;
+    const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)');
+    const segmentMs = id === 'catcow' || id === 'childpose' ? 1900 : 1350;
+    function tick(now) {
+      if (stopped || paused) return;
+      if (reduced && reduced.matches) { draw(frames[Math.floor(frames.length/2)]); raf = 0; return; }
+      if (!startAt) startAt = now;
+      const total = segmentMs * frames.length;
+      const t = ((now - startAt) % total) / segmentMs;
+      const index = Math.floor(t), local = t - index;
+      const eased = (1 - Math.cos(Math.PI * local)) / 2;
+      draw(interpolate(frames[index], frames[(index+1)%frames.length], eased));
+      raf = global.requestAnimationFrame(tick);
+    }
+    draw(reduced && reduced.matches ? frames[Math.floor(frames.length/2)] : frames[0]);
+    if (!(reduced && reduced.matches)) raf = global.requestAnimationFrame(tick);
+    const cleanup = () => { stopped = true; if (raf) global.cancelAnimationFrame(raf); if (instances.get(container) === cleanup) instances.delete(container); };
+    cleanup.pause = () => { if (stopped || paused) return; paused = true; pausedAt = global.performance.now(); if (raf) global.cancelAnimationFrame(raf); raf = 0; };
+    cleanup.resume = () => { if (stopped || !paused) return; paused = false; if (startAt) startAt += global.performance.now() - pausedAt; if (!(reduced && reduced.matches)) raf = global.requestAnimationFrame(tick); };
+    instances.set(container, cleanup);
+    return cleanup;
+  }
+
+  // Merged renderer: rich animation draft + preserved cable/band equipment.
+// Targeted lateral-raise correction: progressive out-to-the-side arm path.
+frameSets.lateralraise = [
+pose([120,43],[120,62],[[109,74],[131,74]],[[98,91],[142,91]],[[94,111],[146,111]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0),
+pose([120,43],[120,62],[[109,74],[131,74]],[[93,79],[147,79]],[[78,80],[162,80]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0),
+pose([120,43],[120,62],[[109,74],[131,74]],[[92,76],[148,76]],[[77,77],[163,77]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0),
+pose([120,43],[120,62],[[109,74],[131,74]],[[93,79],[147,79]],[[78,80],[162,80]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0),
+pose([120,43],[120,62],[[109,74],[131,74]],[[98,91],[142,91]],[[94,111],[146,111]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0)
+];
+
+function render(container, exerciseId) {
+  if (!container || typeof container.appendChild !== 'function') throw new TypeError('render requires a DOM container');
+  const id = String(exerciseId || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (!frameSets[id]) throw new RangeError(`Unknown exerciseId: ${exerciseId}`);
+  const previous = instances.get(container);
+  if (previous) previous();
+  const frames = frameSets[id], [title, cue] = titles[id];
+  const uid = `sd-${id}-${Math.random().toString(36).slice(2,10)}`;
+  const svg = el('svg', { viewBox:'0 0 240 220', role:'img', 'aria-labelledby':`${uid}-title ${uid}-desc`, class:'spooky-demo', focusable:'false', preserveAspectRatio:'xMidYMid meet' });
+  Object.assign(svg.style, { display:'block', width:'100%', height:'auto', maxWidth:'440px', marginInline:'auto' });
+  const titleNode=el('title',{id:`${uid}-title`}); titleNode.textContent=title;
+  const desc=el('desc',{id:`${uid}-desc`}); desc.textContent=`${cue} Simplified animated line illustration; follow the written cue and use a comfortable range.`;
+  svg.append(titleNode,desc);
+  const defs=el('defs'), bg=el('linearGradient',{id:`${uid}-bg`,x1:'0',y1:'0',x2:'1',y2:'1'});
+  bg.append(el('stop',{offset:'0','stop-color':'#261936'}),el('stop',{offset:'1','stop-color':'#10121f'}));
+  const shade=el('linearGradient',{id:`${uid}-floor`,x1:'0',y1:'0',x2:'0',y2:'1'});
+  shade.append(el('stop',{offset:'0','stop-color':'#8e6fa7','stop-opacity':'.2'}),el('stop',{offset:'1','stop-color':'#8e6fa7','stop-opacity':'0'}));
+  defs.append(bg,shade); svg.append(defs);
+  svg.append(el('rect',{x:1,y:1,width:238,height:218,rx:18,fill:`url(#${uid}-bg)`,stroke:'#725c87','stroke-width':1.4}));
+  const decor=el('g',{'aria-hidden':'true'});
+  decor.append(el('circle',{cx:207,cy:42,r:18,fill:'#cab8ea',opacity:'.1'}),el('path',{d:'M209 27a16 16 0 1 0 14 24 15 15 0 0 1-14-24',fill:'#e3d5ff',opacity:'.72'}));
+  [[25,48],[45,35],[185,77],[216,91],[32,105],[211,130]].forEach(([x,y],i)=>decor.append(el('circle',{cx:x,cy:y,r:i%2?1.1:1.5,fill:'#c8a5f2',opacity:'.65'})));
+  svg.append(decor);
+  const heading=el('text',{x:13,y:19,fill:'#f5edff','font-size':9.2,'font-family':'system-ui, sans-serif','font-weight':700}); heading.textContent=title; svg.append(heading);
+  const env=el('g',{'aria-hidden':'true'});
+  const mats=new Set(['bandedsidelegraise','bandedglutebridge','bandedquadrupedkickback','bandedseatedkneeextension','deadbug','hyperextension','bottomleglift','backbowpulls','clamshell','flutterkicks','proney','sidelift','floorpress','pronecurl','pronerow','kneerock','bridge','catcow','childpose','slidercurl','forearmkneelifts','heeltaps','bridgehold','bridgemarches','supinearmleg','kneelsideextend','weighteddeadbug','dumbbellpullover','cobrastretch','donkeysidekick','bridgeheellift','frogleglift','modifiedplank','reverseplank','seatedhipflexor']);
+  if(mats.has(id)) env.append(el('rect',{x:28,y:178,width:184,height:10,rx:5,fill:'#30243d',stroke:'#9b82ad','stroke-width':1.1}),el('path',{d:'M36 181H204',stroke:'#d5c0e2','stroke-width':.8,opacity:'.45'}));
+  if(id==='wallpushup') env.append(el('path',{d:'M43 57V187M48 61V185M40 187H61',fill:'none',stroke:'#a58eaf','stroke-width':3.5,'stroke-linecap':'round'}));
+  if(id==='boxalternategleg') env.append(el('rect',{x:39,y:151,width:72,height:32,rx:4,fill:'#34263f',stroke:'#bd9dcc','stroke-width':2}),el('path',{d:'M43 154H107M48 183V187M102 183V187',stroke:'#dfc9e7','stroke-width':2}));
+  let cable=null,handle=null;
+  if(id==='pulldown'){
+    env.append(el('path',{d:'M207 35V165M165 34H208M113 140H150M119 140V151M144 140V151',fill:'none',stroke:'#9a86ae','stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'}),el('circle',{cx:177,cy:43,r:6,fill:'#29213a',stroke:'#d2bde1','stroke-width':2}));
+    cable=el('path',{fill:'none',stroke:'#e0d0e9','stroke-width':1.8}); handle=el('path',{fill:'none',stroke:'#f0c4e2','stroke-width':4.4,'stroke-linecap':'round'}); env.append(cable,handle);
+  } else if(id==='cablerow'){
+    env.append(el('path',{d:'M102 145H145M109 145V154M139 145V154M197 121V160M192 160H203',fill:'none',stroke:'#9a86ae','stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'}),el('circle',{cx:193,cy:128,r:5,fill:'#29213a',stroke:'#d2bde1','stroke-width':2}));
+    cable=el('path',{fill:'none',stroke:'#e0d0e9','stroke-width':1.8}); handle=el('path',{fill:'none',stroke:'#f0c4e2','stroke-width':4.4,'stroke-linecap':'round'}); env.append(cable,handle);
+  }
+  env.append(el('path',{d:'M19 188H221',stroke:'#766286','stroke-width':1.8,'stroke-linecap':'round'}),el('path',{d:'M20 189H220V214H20Z',fill:`url(#${uid}-floor)`})); svg.append(env);
+
+  const figure=el('g',{'stroke-linecap':'round','stroke-linejoin':'round'}), limbs=[];
+  for(let side=0;side<2;side++) for(const [a,b,type] of [['sh','el','arm'],['el','wr','arm'],['hip','knee','leg'],['knee','ankle','leg'],['ankle','toe','foot']]){
+    const w=type==='leg'?13:type==='foot'?7:10.5;
+    const edge=el('path',{fill:'none',stroke:'#533a5b','stroke-width':w+4,opacity:'.95'}), body=el('path',{fill:'none',stroke:type==='leg'?'#dda0d2':'#d4a0dd','stroke-width':w}), hi=el('path',{fill:'none',stroke:'#ffe1f3','stroke-width':Math.max(1.5,w*.17),opacity:'.65'});
+    figure.append(edge,body,hi); limbs.push({edge,body,hi,a,b,side});
+  }
+  const torsoEdge=el('path',{fill:'none',stroke:'#533a5b','stroke-width':29}), torso=el('path',{fill:'none',stroke:'#e4a8d7','stroke-width':23}), spine=el('path',{fill:'none',stroke:'#ffe2f3','stroke-width':2.2,opacity:'.8'}), neck=el('path',{fill:'none',stroke:'#dca5d9','stroke-width':8}), pelvis=el('path',{fill:'none',stroke:'#9f6f9e','stroke-width':8});
+  figure.append(torsoEdge,torso,spine,neck,pelvis);
+  const head=el('ellipse',{rx:10.2,ry:11.4,fill:'#edbce2',stroke:'#fff0fb','stroke-width':1.8}), face=el('g',{fill:'none',stroke:'#53324f','stroke-width':1.5,'stroke-linecap':'round'});
+  face.append(el('path'),el('path'),el('path')); figure.append(head,face);
+  const joints=[];
+  for(const key of ['sh','el','wr','hip','knee','ankle']) for(let side=0;side<2;side++){
+    const outer=el('circle',{r:key==='hip'?5:4,fill:'#8f5f91',stroke:'#f5cce8','stroke-width':1.4}), inner=el('circle',{r:2,fill:'#ffdef1'}); figure.append(outer,inner); joints.push({outer,inner,key,side});
+  }
+  const palms=[];
+  for(let side=0;side<2;side++){const g=el('g',{fill:'none',stroke:'#f2c7e6','stroke-width':1.6,'stroke-linecap':'round'});g.append(el('ellipse',{cx:2,rx:4,ry:2.7,fill:'#eab6dc',stroke:'#ffe0f2'}),el('path'));figure.append(g);palms.push(g);}
+  const marks=el('g',{'aria-hidden':'true'}), markNodes=[];
+  for(let i=0;i<8;i++){const m=el('g',{opacity:'0','pointer-events':'none'});m.append(el('ellipse',{rx:7,ry:2.2,fill:'#d6a7ee',opacity:'.36'}),el('circle',{r:3.5,fill:'none',stroke:'#f7d6ff','stroke-width':1.1}),el('circle',{r:1,fill:'#fff1ff'}));marks.append(m);markNodes.push(m);}
+  svg.append(marks,figure);
+
+
+  const dumbbells=[];
+  if(['floorpress','weighteddeadbug','dumbbellpullover','shoulderpress','lateralraise'].includes(id)){
+    for(let i=0;i<(['floorpress','shoulderpress','lateralraise'].includes(id)?2:1);i++){
+      const g=el('g',{'aria-hidden':'true',fill:'#d8c6e5',stroke:'#fff0ff','stroke-width':1.4,'stroke-linecap':'round'});
+      g.append(el('path',{d:'M-8 0H8',stroke:'#fff0ff','stroke-width':2.5}),el('rect',{x:-13,y:-4,width:4,height:8,rx:1}),el('rect',{x:9,y:-4,width:4,height:8,rx:1}));svg.append(g);dumbbells.push(g);
+    }
+  }
+  const band=id==='seatedhipflexor'?el('path',{fill:'none',stroke:'#d6a8ff','stroke-width':4,'stroke-linecap':'round','stroke-dasharray':'3 2'}):null;
+  if(band)svg.append(band);
+  const bandOverlay=['bandedsidelegraise','bandedglutebridge','bandedquadrupedkickback','bandedseatedkneeextension'].includes(id)?el('g',{'aria-hidden':'true',fill:'none',stroke:'#d4a7ff','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'4 2'}):null;
+  if(bandOverlay){bandOverlay.append(el('path'),el('path'));svg.append(bandOverlay);}
+  const support=['reverseplank','seatedhipflexor','reclinedhero','bandedquadrupedkickback','bandedseatedkneeextension'].includes(id)?el('g',{'aria-hidden':'true',fill:'none',stroke:'#f2d6eb','stroke-width':2.1,'stroke-linecap':'round','stroke-linejoin':'round'}):null;
+  if(support){support.append(el('path'),el('path'));svg.append(support);}
+  const caption=el('text',{x:120,y:195,fill:'#e8d8f0','font-size':6.7,'font-family':'system-ui, sans-serif','text-anchor':'middle'}), lines=[''];
+  for(const word of String(cue).split(/\s+/)){let n=lines.length-1;if((lines[n]+' '+word).trim().length>34&&lines.length<4)lines.push(word);else lines[n]=(lines[n]+' '+word).trim();}
+  lines.slice(0,4).forEach((line,i)=>{const t=el('tspan',{x:120,dy:i?7:0});t.textContent=line;caption.append(t);});svg.append(caption);
+  while(container.firstChild)container.removeChild(container.firstChild);
+  container.appendChild(svg);
+
+  const center=pair=>[(pair[0][0]+pair[1][0])/2,(pair[0][1]+pair[1][1])/2];
+  function draw(p){
+    const [sx,sy]=center(p.sh),[hx,hy]=center(p.hip),mx=(sx+hx)/2,my=(sy+hy)/2+(Number(p.arch)||0),d=`M${sx} ${sy} Q${mx} ${my} ${hx} ${hy}`;
+    torsoEdge.setAttribute('d',d);torso.setAttribute('d',d);spine.setAttribute('d',`M${sx} ${sy} Q${mx} ${my-1} ${hx} ${hy}`);
+    neck.setAttribute('d',`M${p.head[0]} ${p.head[1]+8} L${p.neck[0]} ${p.neck[1]} L${sx} ${sy}`);pelvis.setAttribute('d',linePath(p.hip[0],p.hip[1]));
+    limbs.forEach(({edge,body,hi,a,b,side})=>{const q=p[a][side],r=p[b][side],path=linePath(q,r);edge.setAttribute('d',path);body.setAttribute('d',path);hi.setAttribute('d',`M${q[0]-.8} ${q[1]-.8} L${r[0]-.8} ${r[1]-.8}`);});
+    head.setAttribute('cx',p.head[0]);head.setAttribute('cy',p.head[1]);
+    const fx=p.head[0]+(sx>=p.head[0]?2.4:-5.4);
+    face.children[0].setAttribute('d',`M${fx} ${p.head[1]-2.4}q1.2 -1.3 2.4 0`);face.children[1].setAttribute('d',`M${fx+3.1} ${p.head[1]-2.4}q1.2 -1.3 2.4 0`);face.children[2].setAttribute('d',`M${fx+1} ${p.head[1]+2.5}q2 1.6 4 0`);
+    joints.forEach(({outer,inner,key,side})=>{const [x,y]=p[key][side];outer.setAttribute('cx',x);outer.setAttribute('cy',y);inner.setAttribute('cx',x);inner.setAttribute('cy',y);});
+    palms.forEach((g,side)=>{const [x,y]=p.wr[side],[ex,ey]=p.el[side],a=Math.atan2(y-ey,x-ex)*180/Math.PI;g.setAttribute('transform',`translate(${x} ${y}) rotate(${a})`);g.children[1].setAttribute('d','M4 0l3 -2m-3 2l3 0m-3 0l2 2');});
+    if(cable&&handle){const [x,y]=center(p.wr),anchor=id==='pulldown'?[177,43]:[193,128];cable.setAttribute('d',linePath(anchor,[x,y]));handle.setAttribute('d',linePath(p.wr[0],p.wr[1]));}
+    if(band){const [a0,a1]=p.ankle,[t0,t1]=p.toe;band.setAttribute('d',`M${a0[0]} ${a0[1]} Q${a0[0]+4} ${a0[1]+5} ${t0[0]} ${t0[1]} Q${(t0[0]+t1[0])/2} ${(t0[1]+t1[1])/2+5} ${t1[0]} ${t1[1]} Q${t1[0]-4} ${t1[1]-5} ${a1[0]} ${a1[1]} Q${(a0[0]+a1[0])/2} ${(a0[1]+a1[1])/2-6} ${a0[0]} ${a0[1]}`);}
+    if(bandOverlay){
+      const paths=[...bandOverlay.children];
+      const loopAt=(a,b,t)=>{const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,tx=dx/len,ty=dy/len;return `M${x-tx*3} ${y-ty*3} C${x-tx*3+nx*5} ${y-ty*3+ny*5} ${x+tx*3+nx*5} ${y+ty*3+ny*5} ${x+tx*3} ${y+ty*3} C${x+tx*3-nx*5} ${y+ty*3-ny*5} ${x-tx*3-nx*5} ${y-ty*3-ny*5} ${x-tx*3} ${y-ty*3}`};
+      if(id==='bandedsidelegraise'||id==='bandedglutebridge')p.hip.forEach((hip,i)=>paths[i].setAttribute('d',loopAt(hip,p.knee[i],id==='bandedglutebridge'?.72:.55)));
+      else{const a=p.ankle[0],b=p.ankle[1],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];paths[0].setAttribute('d',`M${a[0]} ${a[1]} Q${mid[0]} ${mid[1]-8} ${b[0]} ${b[1]}`);paths[1].setAttribute('d',loopAt(b,p.toe[1],.22));}
+    }
+    if(support)p.wr.forEach(([x,y],i)=>support.children[i].setAttribute('d',`M${x} ${y} l-5 1 m1 -1 l-3 -3 m4 3 l-2 -4 m5 4 l0 -4`));
+    dumbbells.forEach((g,i)=>{let x,y,a;if(['floorpress','shoulderpress','lateralraise'].includes(id)){[x,y]=p.wr[i];a=Math.atan2(y-p.el[i][1],x-p.el[i][0])*180/Math.PI+90;}else{[x,y]=center(p.wr);a=Math.atan2(p.wr[1][1]-p.wr[0][1],p.wr[1][0]-p.wr[0][0])*180/Math.PI;}g.setAttribute('transform',`translate(${x} ${y}) rotate(${a})`);});
+    const anchors=[];for(const k of ['wr','knee','ankle','toe'])for(const pt of p[k])if(pt[1]>=174)anchors.push(pt);
+    markNodes.forEach((node,i)=>{const pt=anchors[i];node.setAttribute('opacity',pt?'.94':'0');if(pt)node.setAttribute('transform',`translate(${pt[0]} ${Math.min(185,pt[1]+2)})`);});
+  }
+
+  let raf=0,stopped=false,paused=false,startAt=0,pausedAt=0;
+  const reduced=global.matchMedia&&global.matchMedia('(prefers-reduced-motion: reduce)');
+  const fixedHold=['bridgehold','singleleghold'].includes(id);
+  const staticIndex=id==='bridgehold'?Math.min(1,frames.length-1):(id==='singleleghold'?Math.min(1,frames.length-1):Math.floor(frames.length/2));
+  const segmentMs=id==='catcow'||id==='childpose'?1900:1350;
+  const holdMs={catcow:250,childpose:450,cobrastretch:400};
+  const durations=frames.map(()=>segmentMs+(holdMs[id]||0));
+  const total=durations.reduce((a,b)=>a+b,0);
+  function tick(now){
+    if(stopped||paused)return;
+    if(reduced&&reduced.matches){draw(frames[staticIndex]);raf=0;return;}
+    if(!startAt)startAt=now;
+    let t=(now-startAt)%total,index=0;
+    while(index<durations.length-1&&t>=durations[index]){t-=durations[index];index++;}
+    const hold=durations[index]-segmentMs;
+    const next=(index+1)%frames.length;
+    const progress=t<hold?0:(t-hold)/segmentMs;
+    const eased=(1-Math.cos(Math.PI*Math.max(0,Math.min(1,progress))))/2;
+    draw(interpolate(frames[index],frames[next],eased));
+    raf=global.requestAnimationFrame(tick);
+  }
+  draw(frames[(fixedHold||(reduced&&reduced.matches))?staticIndex:0]);
+  if(!(fixedHold||reduced&&reduced.matches))raf=global.requestAnimationFrame(tick);
+  function onMotionChange(event){if(event.matches){if(raf)global.cancelAnimationFrame(raf);raf=0;draw(frames[staticIndex]);}else if(!fixedHold&&!stopped&&!paused&&!raf)raf=global.requestAnimationFrame(tick);}
+  if(reduced&&reduced.addEventListener)reduced.addEventListener('change',onMotionChange);
+  const clock=()=>global.performance&&global.performance.now?global.performance.now():Date.now();
+  const cleanup=()=>{if(stopped)return;stopped=true;if(raf)global.cancelAnimationFrame(raf);raf=0;if(reduced&&reduced.removeEventListener)reduced.removeEventListener('change',onMotionChange);if(svg.parentNode===container)container.removeChild(svg);if(instances.get(container)===cleanup)instances.delete(container);};
+  cleanup.pause=()=>{if(stopped||paused)return;paused=true;pausedAt=clock();if(raf)global.cancelAnimationFrame(raf);raf=0;};
+  cleanup.resume=()=>{if(stopped||!paused)return;paused=false;if(startAt)startAt+=clock()-pausedAt;if(!(fixedHold||reduced&&reduced.matches))raf=global.requestAnimationFrame(tick);};
+  instances.set(container,cleanup);
+  return cleanup;
+}
+
+
+
+
+// Restored and source-checked animation refreshes from the broad renderer draft.
+frameSets["birddog"] = [{"head":[49,107],"neck":[62,120],"sh":[[73,127],[81,127]],"el":[[74,153],[81,153]],"wr":[[74,180],[81,180]],"hip":[[120,129],[127,129]],"knee":[[121,153],[126,153]],"ankle":[[121,178],[126,178]],"toe":[[131,181],[136,181]],"arch":0},{"head":[49,107],"neck":[62,120],"sh":[[73,127],[81,127]],"el":[[47,127],[81,153]],"wr":[[20,127],[81,180]],"hip":[[120,129],[127,129]],"knee":[[121,153],[151,129]],"ankle":[[121,178],[176,129]],"toe":[[131,181],[186,130]],"arch":0},{"head":[49,107],"neck":[62,120],"sh":[[73,127],[81,127]],"el":[[74,153],[81,153]],"wr":[[74,180],[81,180]],"hip":[[120,129],[127,129]],"knee":[[121,153],[126,153]],"ankle":[[121,178],[126,178]],"toe":[[131,181],[136,181]],"arch":0},{"head":[49,107],"neck":[62,120],"sh":[[73,127],[81,127]],"el":[[74,153],[55,127]],"wr":[[74,180],[28,127]],"hip":[[120,129],[127,129]],"knee":[[144,129],[126,153]],"ankle":[[169,129],[126,178]],"toe":[[179,130],[136,181]],"arch":0}];
+frameSets["pronecurl"] = [{"head":[61,168],"neck":[75,172],"sh":[[84,173],[91,173]],"el":[[67,176],[76,178]],"wr":[[48,179],[56,181]],"hip":[[128,173],[136,173]],"knee":[[162,175],[170,175]],"ankle":[[194,178],[201,178]],"toe":[[204,181],[211,181]],"arch":0},{"head":[61,168],"neck":[75,172],"sh":[[84,173],[91,173]],"el":[[67,176],[76,178]],"wr":[[48,179],[56,181]],"hip":[[128,173],[136,173]],"knee":[[162,175],[170,175]],"ankle":[[147,146],[201,178]],"toe":[[157,143],[211,181]],"arch":0},{"head":[61,168],"neck":[75,172],"sh":[[84,173],[91,173]],"el":[[67,176],[76,178]],"wr":[[48,179],[56,181]],"hip":[[128,173],[136,173]],"knee":[[162,175],[170,175]],"ankle":[[194,178],[201,178]],"toe":[[204,181],[211,181]],"arch":0},{"head":[61,168],"neck":[75,172],"sh":[[84,173],[91,173]],"el":[[67,176],[76,178]],"wr":[[48,179],[56,181]],"hip":[[128,173],[136,173]],"knee":[[162,175],[170,175]],"ankle":[[194,178],[155,146]],"toe":[[204,181],[165,143]],"arch":0}];
+frameSets["squat"] = [{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0},{"head":[120,48],"neck":[120,67],"sh":[[109,78],[131,78]],"el":[[96,99],[144,99]],"wr":[[89,120],[151,120]],"hip":[[112,134],[128,134]],"knee":[[101,158],[139,158]],"ankle":[[101,180],[139,180]],"toe":[[88,183],[152,183]],"arch":2},{"head":[120,50],"neck":[120,69],"sh":[[108,80],[132,80]],"el":[[95,104],[145,104]],"wr":[[84,124],[156,124]],"hip":[[112,137],[128,137]],"knee":[[91,158],[149,158]],"ankle":[[91,180],[149,180]],"toe":[[78,183],[162,183]],"arch":3},{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0}];
+frameSets["march"] = [{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0},{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[145,140]],"ankle":[[108,181],[135,166]],"toe":[[96,184],[141,178]],"arch":0},{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0},{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[95,140],[131,154]],"ankle":[[105,166],[132,181]],"toe":[[99,178],[144,184]],"arch":0},{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0}];
+frameSets["bridge"] = [{"head":[65,162],"neck":[79,164],"sh":[[86,165],[93,166]],"el":[[91,173],[98,174]],"wr":[[108,181],[116,181]],"hip":[[122,172],[132,172]],"knee":[[151,162],[160,162]],"ankle":[[181,180],[188,180]],"toe":[[196,183],[204,183]],"arch":0},{"head":[65,162],"neck":[79,164],"sh":[[86,165],[93,166]],"el":[[91,173],[98,174]],"wr":[[108,181],[116,181]],"hip":[[122,154],[132,154]],"knee":[[152,160],[162,159]],"ankle":[[181,180],[188,180]],"toe":[[196,183],[204,183]],"arch":0},{"head":[65,162],"neck":[79,164],"sh":[[86,165],[93,166]],"el":[[91,173],[98,174]],"wr":[[108,181],[116,181]],"hip":[[122,172],[132,172]],"knee":[[151,162],[160,162]],"ankle":[[181,180],[188,180]],"toe":[[196,183],[204,183]],"arch":0}];
+frameSets["lunge"] = [{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0},{"head":[119,45],"neck":[119,64],"sh":[[108,76],[130,76]],"el":[[97,94],[141,94]],"wr":[[93,113],[145,113]],"hip":[[112,130],[126,130]],"knee":[[96,151],[148,151]],"ankle":[[91,179],[170,178]],"toe":[[80,183],[182,181]],"arch":0},{"head":[119,45],"neck":[119,64],"sh":[[108,76],[130,76]],"el":[[97,94],[141,94]],"wr":[[93,113],[145,113]],"hip":[[112,130],[126,130]],"knee":[[91,150],[148,150]],"ankle":[[88,178],[172,178]],"toe":[[76,182],[184,181]],"arch":0},{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0},{"head":[119,45],"neck":[119,64],"sh":[[108,76],[130,76]],"el":[[97,94],[141,94]],"wr":[[93,113],[145,113]],"hip":[[126,130],[112,130]],"knee":[[148,151],[96,151]],"ankle":[[170,178],[91,179]],"toe":[[182,181],[80,183]],"arch":0},{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0}];
+frameSets["reach"] = [{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0},{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[97,66],[143,66]],"wr":[[82,54],[158,54]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0},{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[95,60],[145,60]],"wr":[[81,44],[159,44]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0},{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[97,66],[143,66]],"wr":[[82,54],[158,54]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0},{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0}];
+frameSets["sidebend"] = [{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0},{"head":[96,43],"neck":[104,63],"sh":[[88,77],[108,80]],"el":[[82,96],[126,92]],"wr":[[76,118],[142,101]],"hip":[[111,127],[125,127]],"knee":[[108,154],[130,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0},{"head":[144,43],"neck":[136,63],"sh":[[128,77],[148,80]],"el":[[114,92],[158,96]],"wr":[[101,101],[166,118]],"hip":[[115,127],[129,127]],"knee":[[110,154],[132,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0},{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0}];
+frameSets["calfraise"] = [{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0},{"head":[120,39],"neck":[120,58],"sh":[[109,70],[131,70]],"el":[[98,87],[142,87]],"wr":[[94,107],[146,107]],"hip":[[113,123],[127,123]],"knee":[[109,150],[131,150]],"ankle":[[108,177],[132,177]],"toe":[[96,184],[144,184]],"arch":0},{"head":[120,35],"neck":[120,54],"sh":[[109,66],[131,66]],"el":[[98,83],[142,83]],"wr":[[94,103],[146,103]],"hip":[[113,119],[127,119]],"knee":[[109,146],[131,146]],"ankle":[[108,173],[132,173]],"toe":[[96,184],[144,184]],"arch":0},{"head":[120,39],"neck":[120,58],"sh":[[109,70],[131,70]],"el":[[98,87],[142,87]],"wr":[[94,107],[146,107]],"hip":[[113,123],[127,123]],"knee":[[109,150],[131,150]],"ankle":[[108,177],[132,177]],"toe":[[96,184],[144,184]],"arch":0},{"head":[120,43],"neck":[120,62],"sh":[[109,74],[131,74]],"el":[[98,91],[142,91]],"wr":[[94,111],[146,111]],"hip":[[113,127],[127,127]],"knee":[[109,154],[131,154]],"ankle":[[108,181],[132,181]],"toe":[[96,184],[144,184]],"arch":0}];
+frameSets["forearmkneelifts"] = [{"head":[49,106],"neck":[63,116],"sh":[[76,122],[84,123]],"el":[[73,160],[84,160]],"wr":[[55,178],[66,178]],"hip":[[122,135],[130,136]],"knee":[[150,154],[160,155]],"ankle":[[174,178],[184,179]],"toe":[[190,181],[200,182]],"arch":0},{"head":[49,106],"neck":[63,116],"sh":[[76,122],[84,123]],"el":[[73,160],[84,160]],"wr":[[55,178],[66,178]],"hip":[[122,135],[130,136]],"knee":[[150,154],[129,145]],"ankle":[[174,178],[147,162]],"toe":[[190,181],[158,166]],"arch":0},{"head":[49,106],"neck":[63,116],"sh":[[76,122],[84,123]],"el":[[73,160],[84,160]],"wr":[[55,178],[66,178]],"hip":[[122,135],[130,136]],"knee":[[150,154],[160,155]],"ankle":[[174,178],[184,179]],"toe":[[190,181],[200,182]],"arch":0},{"head":[49,106],"neck":[63,116],"sh":[[76,122],[84,123]],"el":[[73,160],[84,160]],"wr":[[55,178],[66,178]],"hip":[[122,135],[130,136]],"knee":[[129,145],[160,155]],"ankle":[[147,162],[184,179]],"toe":[[158,166],[200,182]],"arch":0},{"head":[49,106],"neck":[63,116],"sh":[[76,122],[84,123]],"el":[[73,160],[84,160]],"wr":[[55,178],[66,178]],"hip":[[122,135],[130,136]],"knee":[[150,154],[160,155]],"ankle":[[174,178],[184,179]],"toe":[[190,181],[200,182]],"arch":0}];
+frameSets["heeltaps"] = [{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[82,177],[92,177]],"wr":[[100,181],[110,181]],"hip":[[119,173],[127,173]],"knee":[[145,148],[153,148]],"ankle":[[171,166],[179,166]],"toe":[[183,178],[191,178]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[82,177],[92,177]],"wr":[[100,181],[110,181]],"hip":[[119,173],[127,173]],"knee":[[145,148],[153,148]],"ankle":[[171,166],[177,177]],"toe":[[183,178],[188,188]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[82,177],[92,177]],"wr":[[100,181],[110,181]],"hip":[[119,173],[127,173]],"knee":[[145,148],[153,148]],"ankle":[[171,166],[179,166]],"toe":[[183,178],[191,178]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[82,177],[92,177]],"wr":[[100,181],[110,181]],"hip":[[119,173],[127,173]],"knee":[[145,148],[153,148]],"ankle":[[168,177],[179,166]],"toe":[[180,188],[191,178]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[82,177],[92,177]],"wr":[[100,181],[110,181]],"hip":[[119,173],[127,173]],"knee":[[145,148],[153,148]],"ankle":[[171,166],[179,166]],"toe":[[183,178],[191,178]],"arch":0}];
+frameSets["bridgehold"] = [{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[69,178],[94,178]],"wr":[[63,182],[104,182]],"hip":[[119,173],[127,173]],"knee":[[145,150],[153,150]],"ankle":[[171,179],[171,179]],"toe":[[188,182],[188,182]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[69,178],[94,178]],"wr":[[63,182],[104,182]],"hip":[[119,157],[127,157]],"knee":[[145,150],[153,150]],"ankle":[[171,179],[171,179]],"toe":[[188,182],[188,182]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[69,178],[94,178]],"wr":[[63,182],[104,182]],"hip":[[119,145],[127,145]],"knee":[[145,150],[153,150]],"ankle":[[171,179],[171,179]],"toe":[[188,182],[188,182]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[69,178],[94,178]],"wr":[[63,182],[104,182]],"hip":[[119,145],[127,145]],"knee":[[145,150],[153,150]],"ankle":[[171,179],[171,179]],"toe":[[188,182],[188,182]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[69,178],[94,178]],"wr":[[63,182],[104,182]],"hip":[[119,173],[127,173]],"knee":[[145,150],[153,150]],"ankle":[[171,179],[171,179]],"toe":[[188,182],[188,182]],"arch":0}];
+frameSets["bridgemarches"] = [{"head":[65,162],"neck":[79,164],"sh":[[86,165],[93,166]],"el":[[91,173],[98,174]],"wr":[[108,181],[116,181]],"hip":[[122,132],[132,132]],"knee":[[151,151],[154,151]],"ankle":[[178,174],[181,174]],"toe":[[195,178],[198,178]],"arch":-2},{"head":[65,162],"neck":[79,164],"sh":[[86,165],[93,166]],"el":[[91,173],[98,174]],"wr":[[108,181],[116,181]],"hip":[[122,132],[132,132]],"knee":[[151,151],[152,144]],"ankle":[[178,174],[172,155]],"toe":[[195,178],[189,158]],"arch":-2},{"head":[65,162],"neck":[79,164],"sh":[[86,165],[93,166]],"el":[[91,173],[98,174]],"wr":[[108,181],[116,181]],"hip":[[122,132],[132,132]],"knee":[[151,151],[154,151]],"ankle":[[178,174],[181,174]],"toe":[[195,178],[198,178]],"arch":-2},{"head":[65,162],"neck":[79,164],"sh":[[86,165],[93,166]],"el":[[91,173],[98,174]],"wr":[[108,181],[116,181]],"hip":[[122,132],[132,132]],"knee":[[147,144],[154,151]],"ankle":[[164,155],[181,174]],"toe":[[181,158],[198,178]],"arch":-2},{"head":[65,162],"neck":[79,164],"sh":[[86,165],[93,166]],"el":[[91,173],[98,174]],"wr":[[108,181],[116,181]],"hip":[[122,132],[132,132]],"knee":[[151,151],[154,151]],"ankle":[[178,174],[181,174]],"toe":[[195,178],[198,178]],"arch":-2}];
+frameSets["hyperextension"] = [{"head":[61,168],"neck":[75,172],"sh":[[84,173],[91,173]],"el":[[68,175],[76,176]],"wr":[[49,178],[56,180]],"hip":[[128,173],[136,173]],"knee":[[162,175],[170,175]],"ankle":[[194,178],[201,178]],"toe":[[204,181],[211,181]],"arch":0},{"head":[59,157],"neck":[74,164],"sh":[[84,166],[91,167]],"el":[[68,159],[76,160]],"wr":[[52,148],[60,148]],"hip":[[128,173],[136,173]],"knee":[[162,175],[170,175]],"ankle":[[194,178],[201,178]],"toe":[[204,181],[211,181]],"arch":-3},{"head":[61,168],"neck":[75,172],"sh":[[84,173],[91,173]],"el":[[68,175],[76,176]],"wr":[[49,178],[56,180]],"hip":[[128,173],[136,173]],"knee":[[162,175],[170,175]],"ankle":[[194,178],[201,178]],"toe":[[204,181],[211,181]],"arch":0}];
+frameSets["clamshell"] = [{"head":[55,166],"neck":[69,170],"sh":[[78,172],[85,172]],"el":[[66,178],[66,178]],"wr":[[52,184],[52,184]],"hip":[[123,174],[123,174]],"knee":[[143,194],[143,194]],"ankle":[[163,180],[163,180]],"toe":[[173,182],[173,182]],"arch":0},{"head":[55,166],"neck":[69,170],"sh":[[78,172],[85,172]],"el":[[66,178],[66,178]],"wr":[[52,184],[52,184]],"hip":[[123,174],[123,174]],"knee":[[143,194],[148,161]],"ankle":[[163,180],[163,180]],"toe":[[173,182],[173,182]],"arch":0},{"head":[55,166],"neck":[69,170],"sh":[[78,172],[85,172]],"el":[[66,178],[66,178]],"wr":[[52,184],[52,184]],"hip":[[123,174],[123,174]],"knee":[[143,194],[143,194]],"ankle":[[163,180],[163,180]],"toe":[[173,182],[173,182]],"arch":0}];
+frameSets["flutterkicks"] = [{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[72,179],[98,179]],"wr":[[58,182],[109,182]],"hip":[[119,173],[127,173]],"knee":[[149,161],[157,161]],"ankle":[[181,151],[189,151]],"toe":[[194,151],[202,151]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[72,179],[98,179]],"wr":[[58,182],[109,182]],"hip":[[119,173],[127,173]],"knee":[[146.71,156.37],[158.53,165.93]],"ankle":[[176.7,141.4],[191.71,161.16]],"toe":[[189.54,139.33],[204.55,163.23]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[72,179],[98,179]],"wr":[[58,182],[109,182]],"hip":[[119,173],[127,173]],"knee":[[150.53,165.93],[154.71,156.37]],"ankle":[[183.71,161.16],[184.7,141.4]],"toe":[[196.55,163.23],[197.54,139.33]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[72,179],[98,179]],"wr":[[58,182],[109,182]],"hip":[[119,173],[127,173]],"knee":[[149,161],[157,161]],"ankle":[[181,151],[189,151]],"toe":[[194,151],[202,151]],"arch":0}];
+frameSets["birddogleft"] = [{"head":[49,107],"neck":[62,120],"sh":[[73,127],[81,127]],"el":[[74,153],[81,153]],"wr":[[74,180],[81,180]],"hip":[[120,129],[127,129]],"knee":[[121,153],[126,153]],"ankle":[[121,178],[126,178]],"toe":[[131,181],[136,181]],"arch":0},{"head":[49,107],"neck":[62,120],"sh":[[73,127],[81,127]],"el":[[47,127],[81,153]],"wr":[[20,127],[81,180]],"hip":[[120,129],[127,129]],"knee":[[121,153],[151,129]],"ankle":[[121,178],[176,129]],"toe":[[131,181],[186,130]],"arch":0},{"head":[49,107],"neck":[62,120],"sh":[[73,127],[81,127]],"el":[[74,153],[81,153]],"wr":[[74,180],[81,180]],"hip":[[120,129],[127,129]],"knee":[[121,153],[126,153]],"ankle":[[121,178],[126,178]],"toe":[[131,181],[136,181]],"arch":0}];
+frameSets["birddogright"] = [{"head":[49,107],"neck":[62,120],"sh":[[73,127],[81,127]],"el":[[74,153],[81,153]],"wr":[[74,180],[81,180]],"hip":[[120,129],[127,129]],"knee":[[121,153],[126,153]],"ankle":[[121,178],[126,178]],"toe":[[131,181],[136,181]],"arch":0},{"head":[49,107],"neck":[62,120],"sh":[[73,127],[81,127]],"el":[[74,153],[55,127]],"wr":[[74,180],[28,127]],"hip":[[120,129],[127,129]],"knee":[[144,129],[126,153]],"ankle":[[169,129],[126,178]],"toe":[[179,130],[136,181]],"arch":0},{"head":[49,107],"neck":[62,120],"sh":[[73,127],[81,127]],"el":[[74,153],[81,153]],"wr":[[74,180],[81,180]],"hip":[[120,129],[127,129]],"knee":[[121,153],[126,153]],"ankle":[[121,178],[126,178]],"toe":[[131,181],[136,181]],"arch":0}];
+frameSets["straddlev"] = [{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[66,159],[96,159]],"wr":[[50,148],[112,148]],"hip":[[119,173],[127,173]],"knee":[[145,178],[153,178]],"ankle":[[175,180],[183,180]],"toe":[[192,182],[200,182]],"arch":0},{"head":[70,128],"neck":[82,137],"sh":[[88,143],[96,143]],"el":[[78,127],[106,127]],"wr":[[65,112],[121,112]],"hip":[[112,157],[124,157]],"knee":[[96,138],[140,138]],"ankle":[[72,118],[164,118]],"toe":[[57,113],[180,113]],"arch":0},{"head":[74,95],"neck":[87,108],"sh":[[94,113],[102,113]],"el":[[76,129],[120,129]],"wr":[[62,145],[138,145]],"hip":[[117,151],[129,151]],"knee":[[95,134],[151,134]],"ankle":[[76,113],[174,113]],"toe":[[61,108],[189,108]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[66,159],[96,159]],"wr":[[50,148],[112,148]],"hip":[[119,173],[127,173]],"knee":[[145,178],[153,178]],"ankle":[[175,180],[183,180]],"toe":[[192,182],[200,182]],"arch":0}];
+frameSets["supinearmleg"] = [{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[77,147],[88,147]],"wr":[[77,126],[90,126]],"hip":[[119,173],[127,173]],"knee":[[143,145],[153,145]],"ankle":[[169,135],[178,135]],"toe":[[188,137],[198,137]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[67,150],[88,147]],"wr":[[57,133],[90,126]],"hip":[[119,173],[127,173]],"knee":[[153,151],[145,145]],"ankle":[[181,158],[169,135]],"toe":[[198,161],[188,137]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[77,147],[98,153]],"wr":[[77,126],[108,137]],"hip":[[119,173],[127,173]],"knee":[[145,145],[153,151]],"ankle":[[169,135],[181,158]],"toe":[[188,137],[198,161]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[77,147],[88,147]],"wr":[[77,126],[90,126]],"hip":[[119,173],[127,173]],"knee":[[143,145],[153,145]],"ankle":[[169,135],[178,135]],"toe":[[188,137],[198,137]],"arch":0}];
+frameSets["kneelsideextend"] = [{"head":[66,103],"neck":[78,115],"sh":[[86,121],[96,123]],"el":[[81,140],[100,142]],"wr":[[66,158],[89,158]],"hip":[[91,157],[99,158]],"knee":[[121,161],[124,148]],"ankle":[[115,178],[151,146]],"toe":[[104,181],[169,148]],"arch":0},{"head":[66,103],"neck":[78,115],"sh":[[86,121],[96,123]],"el":[[81,140],[100,142]],"wr":[[66,158],[89,158]],"hip":[[91,157],[99,158]],"knee":[[121,161],[128,139]],"ankle":[[115,178],[159,132]],"toe":[[104,181],[177,134]],"arch":0},{"head":[66,103],"neck":[78,115],"sh":[[86,121],[96,123]],"el":[[81,140],[100,142]],"wr":[[66,158],[89,158]],"hip":[[91,157],[99,158]],"knee":[[121,161],[126,143]],"ankle":[[115,178],[156,137]],"toe":[[104,181],[174,139]],"arch":0},{"head":[66,103],"neck":[78,115],"sh":[[86,121],[96,123]],"el":[[81,140],[100,142]],"wr":[[66,158],[89,158]],"hip":[[91,157],[99,158]],"knee":[[121,161],[124,148]],"ankle":[[115,178],[151,146]],"toe":[[104,181],[169,148]],"arch":0}];
+frameSets["boxalternategleg"] = [{"head":[53,139],"neck":[67,145],"sh":[[76,151],[84,151]],"el":[[66,161],[91,161]],"wr":[[59,170],[98,170]],"hip":[[119,132],[127,132]],"knee":[[151,151],[156,151]],"ankle":[[178,174],[183,174]],"toe":[[196,179],[201,179]],"arch":0},{"head":[53,139],"neck":[67,145],"sh":[[76,151],[84,151]],"el":[[66,161],[91,161]],"wr":[[59,170],[98,170]],"hip":[[119,132],[127,132]],"knee":[[151,151],[154,111]],"ankle":[[178,174],[173,81]],"toe":[[196,179],[191,65]],"arch":0},{"head":[53,139],"neck":[67,145],"sh":[[76,151],[84,151]],"el":[[66,161],[91,161]],"wr":[[59,170],[98,170]],"hip":[[119,132],[127,132]],"knee":[[151,151],[156,151]],"ankle":[[178,174],[183,174]],"toe":[[196,179],[201,179]],"arch":0},{"head":[53,139],"neck":[67,145],"sh":[[76,151],[84,151]],"el":[[66,161],[91,161]],"wr":[[59,170],[98,170]],"hip":[[119,132],[127,132]],"knee":[[101,111],[156,151]],"ankle":[[72,81],[183,174]],"toe":[[54,65],[201,179]],"arch":0},{"head":[53,139],"neck":[67,145],"sh":[[76,151],[84,151]],"el":[[66,161],[91,161]],"wr":[[59,170],[98,170]],"hip":[[119,132],[127,132]],"knee":[[151,151],[156,151]],"ankle":[[178,174],[183,174]],"toe":[[196,179],[201,179]],"arch":0}];
+frameSets["weighteddeadbug"] = [{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[77,147],[88,147]],"wr":[[77,126],[90,126]],"hip":[[119,173],[127,173]],"knee":[[143,145],[153,145]],"ankle":[[169,135],[178,135]],"toe":[[188,137],[198,137]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[77,147],[88,147]],"wr":[[77,126],[90,126]],"hip":[[119,173],[127,173]],"knee":[[145,145],[153,145]],"ankle":[[169,135],[181,158]],"toe":[[188,137],[198,161]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[77,147],[88,147]],"wr":[[77,126],[90,126]],"hip":[[119,173],[127,173]],"knee":[[153,151],[145,145]],"ankle":[[181,158],[169,135]],"toe":[[198,161],[188,137]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[77,147],[88,147]],"wr":[[77,126],[90,126]],"hip":[[119,173],[127,173]],"knee":[[143,145],[153,145]],"ankle":[[169,135],[178,135]],"toe":[[188,137],[198,137]],"arch":0}];
+frameSets["dumbbellpullover"] = [{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[84,150],[94,150]],"wr":[[96,132],[106,132]],"hip":[[119,173],[127,173]],"knee":[[143,145],[153,145]],"ankle":[[169,135],[178,135]],"toe":[[188,137],[198,137]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[72,150],[84,150]],"wr":[[53,157],[66,157]],"hip":[[119,173],[127,173]],"knee":[[143,145],[153,145]],"ankle":[[169,135],[178,135]],"toe":[[188,137],[198,137]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[63,158],[75,158]],"wr":[[40,169],[54,169]],"hip":[[119,173],[127,173]],"knee":[[143,145],[153,145]],"ankle":[[169,135],[178,135]],"toe":[[188,137],[198,137]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[72,150],[84,150]],"wr":[[53,157],[66,157]],"hip":[[119,173],[127,173]],"knee":[[143,145],[153,145]],"ankle":[[169,135],[178,135]],"toe":[[188,137],[198,137]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[84,150],[94,150]],"wr":[[96,132],[106,132]],"hip":[[119,173],[127,173]],"knee":[[143,145],[153,145]],"ankle":[[169,135],[178,135]],"toe":[[188,137],[198,137]],"arch":0}];
+frameSets["cobrastretch"] = [{"head":[53,151],"neck":[67,153],"sh":[[77,157],[84,157]],"el":[[58,168],[72,168]],"wr":[[55,184],[73,184]],"hip":[[119,164],[127,164]],"knee":[[151,169],[158,169]],"ankle":[[181,173],[188,173]],"toe":[[198,174],[207,174]],"arch":0},{"head":[50,143],"neck":[64,148],"sh":[[74,151],[82,151]],"el":[[57,166],[70,166]],"wr":[[55,184],[73,184]],"hip":[[119,164],[127,164]],"knee":[[151,169],[158,169]],"ankle":[[181,173],[188,173]],"toe":[[198,174],[207,174]],"arch":0},{"head":[47,133],"neck":[62,141],"sh":[[72,146],[80,146]],"el":[[55,163],[68,163]],"wr":[[55,184],[73,184]],"hip":[[119,164],[127,164]],"knee":[[151,169],[158,169]],"ankle":[[181,173],[188,173]],"toe":[[198,174],[207,174]],"arch":0},{"head":[50,143],"neck":[64,148],"sh":[[74,151],[82,151]],"el":[[57,166],[70,166]],"wr":[[55,184],[73,184]],"hip":[[119,164],[127,164]],"knee":[[151,169],[158,169]],"ankle":[[181,173],[188,173]],"toe":[[198,174],[207,174]],"arch":0},{"head":[53,151],"neck":[67,153],"sh":[[77,157],[84,157]],"el":[[58,168],[72,168]],"wr":[[55,184],[73,184]],"hip":[[119,164],[127,164]],"knee":[[151,169],[158,169]],"ankle":[[181,173],[188,173]],"toe":[[198,174],[207,174]],"arch":0}];
+frameSets["donkeysidekick"] = [{"head":[49,105],"neck":[64,116],"sh":[[78,124],[86,125]],"el":[[73,143],[99,145]],"wr":[[72,166],[107,166]],"hip":[[121,140],[130,141]],"knee":[[111,162],[146,164]],"ankle":[[108,179],[165,183]],"toe":[[99,181],[181,185]],"arch":0},{"head":[49,105],"neck":[64,116],"sh":[[78,124],[86,125]],"el":[[73,143],[99,145]],"wr":[[72,166],[107,166]],"hip":[[121,140],[130,141]],"knee":[[111,162],[153,148]],"ankle":[[108,179],[179,158]],"toe":[[99,181],[195,160]],"arch":0},{"head":[49,105],"neck":[64,116],"sh":[[78,124],[86,125]],"el":[[73,143],[99,145]],"wr":[[72,166],[107,166]],"hip":[[121,140],[130,141]],"knee":[[111,162],[158,153]],"ankle":[[108,179],[176,175]],"toe":[[99,181],[192,177]],"arch":0},{"head":[49,105],"neck":[64,116],"sh":[[78,124],[86,125]],"el":[[73,143],[99,145]],"wr":[[72,166],[107,166]],"hip":[[121,140],[130,141]],"knee":[[111,162],[146,164]],"ankle":[[108,179],[165,183]],"toe":[[99,181],[181,185]],"arch":0}];
+frameSets["bridgeheellift"] = [{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[69,178],[94,178]],"wr":[[63,182],[104,182]],"hip":[[119,145],[127,145]],"knee":[[145,150],[153,150]],"ankle":[[171,179],[171,179]],"toe":[[188,182],[188,182]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[69,178],[94,178]],"wr":[[63,182],[104,182]],"hip":[[119,145],[127,145]],"knee":[[148,149],[156,149]],"ankle":[[178,171],[178,171]],"toe":[[188,182],[188,182]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[69,178],[94,178]],"wr":[[63,182],[104,182]],"hip":[[119,145],[127,145]],"knee":[[149,148],[157,148]],"ankle":[[180,167],[180,167]],"toe":[[190,182],[190,182]],"arch":0},{"head":[55,168],"neck":[69,170],"sh":[[78,171],[85,171]],"el":[[69,178],[94,178]],"wr":[[63,182],[104,182]],"hip":[[119,145],[127,145]],"knee":[[145,150],[153,150]],"ankle":[[171,179],[171,179]],"toe":[[188,182],[188,182]],"arch":0}];
+frameSets["frogleglift"] = [{"head":[53,151],"neck":[67,153],"sh":[[77,157],[84,157]],"el":[[70,164],[90,164]],"wr":[[69,178],[94,178]],"hip":[[119,164],[127,164]],"knee":[[145,166],[158,166]],"ankle":[[166,148],[179,148]],"toe":[[185,146],[198,146]],"arch":0},{"head":[53,151],"neck":[67,153],"sh":[[77,157],[84,157]],"el":[[70,164],[90,164]],"wr":[[69,178],[94,178]],"hip":[[119,163],[127,163]],"knee":[[143,160],[156,160]],"ankle":[[164,143],[177,143]],"toe":[[183,141],[196,141]],"arch":0},{"head":[53,151],"neck":[67,153],"sh":[[77,157],[84,157]],"el":[[70,164],[90,164]],"wr":[[69,178],[94,178]],"hip":[[119,161],[127,161]],"knee":[[141,155],[154,155]],"ankle":[[162,138],[175,138]],"toe":[[181,136],[194,136]],"arch":0},{"head":[53,151],"neck":[67,153],"sh":[[77,157],[84,157]],"el":[[70,164],[90,164]],"wr":[[69,178],[94,178]],"hip":[[119,164],[127,164]],"knee":[[145,166],[158,166]],"ankle":[[166,148],[179,148]],"toe":[[185,146],[198,146]],"arch":0}];
+frameSets["modifiedplank"] = [{"head":[49,106],"neck":[63,116],"sh":[[78,124],[85,125]],"el":[[72,160],[84,160]],"wr":[[54,178],[66,178]],"hip":[[128,135],[135,136]],"knee":[[150,157],[160,158]],"ankle":[[174,178],[184,179]],"toe":[[190,181],[200,182]],"arch":0},{"head":[49,106],"neck":[63,116],"sh":[[78,124],[85,125]],"el":[[72,160],[94,151]],"wr":[[54,178],[98,178]],"hip":[[128,135],[135,136]],"knee":[[150,157],[160,158]],"ankle":[[174,178],[184,179]],"toe":[[190,181],[200,182]],"arch":0},{"head":[49,106],"neck":[63,116],"sh":[[78,124],[85,125]],"el":[[72,160],[84,151]],"wr":[[54,178],[79,178]],"hip":[[128,135],[135,136]],"knee":[[150,157],[160,158]],"ankle":[[174,178],[184,179]],"toe":[[190,181],[200,182]],"arch":0},{"head":[49,106],"neck":[63,116],"sh":[[78,124],[85,125]],"el":[[80,151],[94,151]],"wr":[[78,178],[98,178]],"hip":[[128,135],[135,136]],"knee":[[150,157],[160,158]],"ankle":[[174,178],[184,179]],"toe":[[190,181],[200,182]],"arch":0},{"head":[49,106],"neck":[63,116],"sh":[[78,124],[85,125]],"el":[[72,160],[94,151]],"wr":[[54,178],[98,178]],"hip":[[128,135],[135,136]],"knee":[[150,157],[160,158]],"ankle":[[174,178],[184,179]],"toe":[[190,181],[200,182]],"arch":0},{"head":[49,106],"neck":[63,116],"sh":[[78,124],[85,125]],"el":[[72,160],[84,160]],"wr":[[54,178],[66,178]],"hip":[[128,135],[135,136]],"knee":[[150,157],[160,158]],"ankle":[[174,178],[184,179]],"toe":[[190,181],[200,182]],"arch":0}];
+frameSets["reverseplank"] = [{"head":[55,93],"neck":[69,104],"sh":[[78,109],[85,109]],"el":[[67,140],[76,141]],"wr":[[61,180],[70,180]],"hip":[[119,146],[127,146]],"knee":[[159,153],[169,153]],"ankle":[[187,179],[194,179]],"toe":[[199,181],[206,181]],"arch":0},{"head":[55,93],"neck":[69,104],"sh":[[78,109],[85,109]],"el":[[67,140],[76,141]],"wr":[[61,180],[70,180]],"hip":[[119,132],[127,132]],"knee":[[159,147],[169,147]],"ankle":[[187,179],[194,179]],"toe":[[199,181],[206,181]],"arch":0},{"head":[55,93],"neck":[69,104],"sh":[[78,109],[85,109]],"el":[[67,140],[76,141]],"wr":[[61,180],[70,180]],"hip":[[119,118],[127,118]],"knee":[[159,141],[169,141]],"ankle":[[187,179],[194,179]],"toe":[[199,181],[206,181]],"arch":0},{"head":[55,93],"neck":[69,104],"sh":[[78,109],[85,109]],"el":[[67,140],[76,141]],"wr":[[61,180],[70,180]],"hip":[[119,132],[127,132]],"knee":[[159,147],[169,147]],"ankle":[[187,179],[194,179]],"toe":[[199,181],[206,181]],"arch":0},{"head":[55,93],"neck":[69,104],"sh":[[78,109],[85,109]],"el":[[67,140],[76,141]],"wr":[[61,180],[70,180]],"hip":[[119,146],[127,146]],"knee":[[159,153],[169,153]],"ankle":[[187,179],[194,179]],"toe":[[199,181],[206,181]],"arch":0}];
+frameSets["seatedhipflexor"] = [{"head":[56,78],"neck":[71,95],"sh":[[75,102],[83,105]],"el":[[62,136],[72,139]],"wr":[[47,180],[61,180]],"hip":[[119,149],[126,152]],"knee":[[157,164],[162,165]],"ankle":[[194,177],[201,180]],"toe":[[207,180],[215,183]],"arch":0},{"head":[56,78],"neck":[71,95],"sh":[[75,102],[83,105]],"el":[[62,136],[72,139]],"wr":[[47,180],[61,180]],"hip":[[119,149],[126,152]],"knee":[[151,160],[162,165]],"ankle":[[188,169],[201,180]],"toe":[[199,166],[215,183]],"arch":0},{"head":[56,78],"neck":[71,95],"sh":[[75,102],[83,105]],"el":[[62,136],[72,139]],"wr":[[47,180],[61,180]],"hip":[[119,149],[126,152]],"knee":[[157,164],[162,165]],"ankle":[[194,177],[201,180]],"toe":[[207,180],[215,183]],"arch":0}];
+
+global.SpookyDemos = Object.freeze({ render, exerciseIds: Object.freeze(Object.keys(frameSets)) });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+;
+
+/*
+ * Midnight Moves optional end-of-timer sounds.
+ *
+ * Integration (keep this file separate from the existing HTML):
+ * 1. Load this file before the app's main script, or paste its contents before
+ *    that script. It exposes window.MidnightAudio; CommonJS exports the factory
+ *    for the dependency-free Node tests.
+ * 2. In the Start click handler, call MidnightAudio.unlockFromGesture() directly
+ *    (do not await it before doing normal timer setup). Call it again directly
+ *    inside the Resume click handler. These calls must remain in the user's
+ *    click gesture so Android Chrome can allow audio playback.
+ * 3. Call timedStepEnded() ONLY in the existing deadline-expiry branch, for the
+ *    step that actually expired, when it was timed (not manual), and not when
+ *    the user pressed Next. This one short cue covers both exercise and rest
+ *    steps. On a naturally expired final timed step, call workoutFinished()
+ *    instead of timedStepEnded() so the final cue is distinct, not doubled.
+ * 4. Call workoutFinished() for other genuine completion paths only when they
+ *    are not a manual skip/leave. The current UI's Next button advances manual
+ *    and timed steps alike; do not attach audio to that click. If the last step
+ *    is manual, there is no timer reaching zero, so it should remain s

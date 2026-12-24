@@ -59,7 +59,11 @@
     reclinedhero: ['Supported reclined hero', 'From kneeling, lean back only a little with your hands supporting you; stop well before knee discomfort.'],
     modifiedplank: ['Modified plank up-and-down', 'With knees down, move from forearms to hands and back, keeping your trunk steady.'],
     reverseplank: ['Reverse plank · bent-knee variation', 'Place your hands behind you and plant your feet. Press through both to lift your hips into a comfortable line, then lower with control.'],
-    seatedhipflexor: ['Seated band-resisted hip-flexor leg lift', 'Sit leaning back on your hands with a resistance band looped around both feet. Lift one leg forward a small distance and lower slowly, keeping your pelvis still.']
+    seatedhipflexor: ['Seated band-resisted hip-flexor leg lift', 'Sit leaning back on your hands with a resistance band looped around both feet. Lift one leg forward a small distance and lower slowly, keeping your pelvis still.'],
+    bandedsidelegraise: ['Banded side-lying leg raise', 'Lie on your side and lift the upper leg against a loop band above the knees; keep your hips stacked.'],
+    bandedglutebridge: ['Banded glute bridge', 'Lift and lower the hips while gently pressing the knees outward against a loop band.'],
+    bandedquadrupedkickback: ['Banded quadruped kickback', 'From hands and knees, extend one leg back against band resistance without arching your back.'],
+    bandedseatedkneeextension: ['Seated band-resisted knee extension · suggested interpretation', 'Straighten one knee against a loop band while seated. The reel’s exact setup is ambiguous; this is a suggested reading, not a confirmed match.']
   };
 
   // Compact pose constructor: head, neck, shoulders, elbows, wrists, hips,
@@ -74,10 +78,4 @@
       pose([55,168],[69,170],[[78,171],[85,171]],[[78,146],[85,146]],[[78,121],[85,121]],[[119,173],[127,173]],[[140,143],[146,143]],[[164,138],[171,138]],[[174,140],[181,140]],0),
       // Left arm reaches overhead as the opposite leg lengthens low; trunk stays still.
       pose([55,168],[69,170],[[78,171],[85,171]],[[58,167],[85,146]],[[36,163],[85,121]],[[119,173],[127,173]],[[140,143],[153,166]],[[164,138],[181,168]],[[174,140],[191,170]],0),
-      pose([55,168],[69,170],[[78,171],[85,171]],[[78,146],[85,146]],[[78,121],[85,121]],[[119,173],[127,173]],[[140,143],[146,143]],[[164,138],[171,138]],[[174,140],[181,140]],0),
-      // Swap sides: the other arm and leg move while the head, back and pelvis stay grounded.
-      pose([55,168],[69,170],[[78,171],[85,171]],[[78,146],[58,167]],[[78,121],[36,163]],[[119,173],[127,173]],[[153,166],[146,143]],[[181,168],[164,138]],[[191,170],[174,140]],0)],
-    birddog: [
-      // Stable tabletop: hands, knees and toes stay near the floor reference.
-      pose([49,107],[62,120],[[73,127],[81,127]],[[74,153],[81,153]],[[74,180],[81,180]],[[120,129],[127,129]],[[121,153],[126,153]],[[121,178],[126,178]],[[131,181],[136,181]],0),
-      // Diagonal 
+      pose([55,168],[69,170],[[78,171],[85,171]],[[78

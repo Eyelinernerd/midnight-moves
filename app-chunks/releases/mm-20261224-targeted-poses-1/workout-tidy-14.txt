@@ -1,0 +1,43 @@
+.'}
+]});
+presets.push({id:'lils_bridal_burn_ep34',name:'The Box-Bound Bride’s Core Séance',category:'Instagram reel · @lils.ig',durationLabel:'Self-paced · manual',desc:'Source: @lils.ig — Bridal Burn Ep 34: Deep Core (user-supplied reel). Four movements are visible in the quick montage; this is not a complete-program transcript. The clip does not establish sets or reps, so the app uses the requested 60-second timer for each move. Use stable support for the shoulders-on-box move; stop if you feel pain, dizzy or unwell.',sources:[{label:'@lils.ig · Bridal Burn Ep 34: Deep Core (user-supplied reel)',url:''}],warm:false,rest:0,moves:[
+  {name:'Straddle roll-up to V shape',mode:'timed',manual:false,seconds:60,doseNote:'60-second app timer · source dose unspecified',demo:'straddlev',cue:'Roll up from lying into the visible wide-leg V/straddle, then lower through a comfortable range. No source dose is confirmed.'},
+  {name:'Supine alternating leg extension with arms',mode:'timed',manual:false,seconds:60,doseNote:'60-second app timer · source dose unspecified',demo:'supinearmleg',cue:'Lie on your back and alternate the visible leg extension with the arm movement shown. No source dose is confirmed.'},
+  {name:'Kneeling side-support leg extension',mode:'timed',manual:false,seconds:60,doseNote:'60-second app timer · source dose unspecified',demo:'kneelsideextend',cue:'Use the supported kneeling side position shown and extend the upper leg comfortably. No source dose is confirmed.'},
+  {name:'Shoulders-on-box alternating leg lift',mode:'timed',manual:false,seconds:60,doseNote:'60-second app timer · source dose unspecified',demo:'boxalternategleg',cue:'With shoulders on stable raised support, alternate a controlled leg lift. Skip it if the setup is unstable; no source dose is confirmed.'}
+]});
+presets.push({id:'two_video_floor_flow',name:'The Phantom Seven-Move Floor Flow',category:'App-assembled · floor workout',durationLabel:'Manual · self-paced · no warm-up',desc:'An app-assembled selection, not a routine made or recommended by either creator. It combines three clearly identifiable floor moves from the longer user-provided video with four visible movements from @lils.ig’s Bridal Burn Ep 34 reel. This is not a complete-program transcript or the creators’ original sequence. The sources do not assign sets, reps or timed holds; each move now uses the requested 60-second app timer. No automatic warm-up is added. Use stable support for the shoulders-on-box movement, or skip it if the setup is not secure.',sources:[{label:'User-provided longer video · selected floor moves',url:''},{label:'@lils.ig · Bridal Burn Ep 34: Deep Core (user-supplied reel)',url:''}],warm:false,rest:0,moves:[
+  {name:'Dead bug · longer video',mode:'timed',manual:false,seconds:60,doseNote:'60-second app timer · source dose unspecified',demo:'deadbug',cue:'A clearly identifiable floor move from the longer video. Choose a comfortable range; no dose is assigned.'},
+  {name:'Glute bridge · longer video',mode:'timed',manual:false,seconds:60,doseNote:'60-second app timer · source dose unspecified',demo:'bridge',cue:'A clearly identifiable floor move from the longer video. Lift and lower comfortably; no dose is assigned.'},
+  {name:'Prone Y raise · longer video',mode:'timed',manual:false,seconds:60,doseNote:'60-second app timer · source dose unspecified',demo:'proney',cue:'A clearly identifiable floor move from the longer video. Keep the movement small and comfortable; no dose is assigned.'},
+  {name:'Supine alternating leg extension with arms',mode:'timed',manual:false,seconds:60,doseNote:'60-second app timer · source dose unspecified',demo:'supinearmleg',cue:'From the @lils.ig reel. Move at your own pace; no source dose is confirmed.'},
+  {name:'Straddle roll-up to V shape',mode:'timed',manual:false,seconds:60,doseNote:'60-second app timer · source dose unspecified',demo:'straddlev',cue:'From the @lils.ig reel. Use a comfortable range; no source dose is confirmed.'},
+  {name:'Kneeling side-support leg extension',mode:'timed',manual:false,seconds:60,doseNote:'60-second app timer · source dose unspecified',demo:'kneelsideextend',cue:'From the @lils.ig reel. Use stable support and a comfortable range; no source dose is confirmed.'},
+  {name:'Shoulders-on-box alternating leg lift',mode:'timed',manual:false,seconds:60,doseNote:'60-second app timer · source dose unspecified',demo:'boxalternategleg',cue:'From the @lils.ig reel. Use only stable raised support; skip it if the setup is not secure. No source dose is confirmed.'}
+]});
+// Combine the short creator-only trio with the existing app-assembled floor flow.
+// All moves, duplicates, source notes, and the original per-move metadata are retained.
+{
+ const shortIndex=presets.findIndex(w=>w.id==='lying_model');
+ const flow=presets.find(w=>w.id==='two_video_floor_flow');
+ if(shortIndex<0||!flow) throw new Error('Required floor presets are missing');
+ const trio=presets[shortIndex];
+ flow.name='The Phantom Ten-Move Floor Flow';
+ flow.desc='An app-assembled combination of the original two-video floor flow and the creator-recommended floor trio. This is not a complete programme or an original creator sequence. Seven video moves and the two unspecified-dose trio moves use 60-second app timers; the 10-rep prone Y raises use 60 seconds, while the 3×8 bird dogs remain manual. Repeated dead bugs and prone Y raises are retained from their respective sources. Use stable support for the shoulders-on-box move. No automatic warm-up is added.';
+ flow.sources=[...(flow.sources||[]),...(trio.sources||[])];
+ flow.moves.push(...trio.moves.map(m=>({...m,sourceWorkout:{id:trio.id,name:trio.name,category:trio.category,desc:trio.desc,sources:trio.sources}})));
+ presets.splice(shortIndex,1);
+}
+for(const w of presets) delete w.durationLabel;
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let custom=[],storage=true,storageSafe=true,selected=null,draftMoves=[],editId=null,seq=[],idx=0,remaining=0,deadline=0,running=false,tickId=0,demoCleanup=null;
+try{const probe='midnight_probe';localStorage.setItem(probe,'1');localStorage.removeItem(probe);const raw=localStorage.getItem('midnight_workouts_v1');if(raw!==null){try{const parsed=JSON.parse(raw);if(Array.isArray(parsed))custom=parsed;else storageSafe=false}catch(e){storageSafe=false}}}catch(e){storage=false;storageSafe=false}
+$('storageState').textContent=!storage?'Saving unavailable':storageSafe?'Saved on this device':'Saved data preserved · edits disabled';
+function persist(){if(!storage||!storageSafe)return false;try{localStorage.setItem('midnight_workouts_v1',JSON.stringify(custom));return true}catch(e){storage=false;$('storageState').textContent='Saving unavailable';return false}}
+const validWorkout=w=>!!w&&typeof w==='object'&&typeof w.id==='string'&&typeof w.name==='string'&&Array.isArray(w.moves);
+function allWorkouts(){return presets.concat(custom.filter(validWorkout))}
+function inferMode(m){if(m&&['manual','timed'].includes(m.mode))return m.mode;if(m&&m.manual===true)return 'manual';if(m&&Number.isInteger(m.sets)&&m.sets>0)return 'manual';return m&&Number(m.seconds)>0?'timed':'manual'}
+function instructionsFor(m){const name=String(m?.name||'');if(sourceMoveInstructions[name])return sourceMoveInstructions[name];if(modelMoveInstructions[name])return modelMoveInstructions[name];const exact=detailedDescriptions.exact_name_overrides?.[name];if(exact)return Array.isArray(exact)?exact:[exact];const unmatched=detailedDescriptions.unmatched_moves?.[name];if(unmatched?.instructions)return unmatched.instructions;return detailedDescriptions.exercises?.[String(m?.demo||'')]?.instructions||[]}
+
+// Standalone movement instructions; unclear source movements are identified as suggested alternatives.
+Object.assign(sourceMoveInstructions,{"Back extensions · Reel 1":["Set up at a back-extension station with your feet secured and your hips

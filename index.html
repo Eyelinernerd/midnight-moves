@@ -12,7 +12,9 @@
 (async () => {
   try {
 
-    const urls = Array.from({length:19}, (_, i) => `app-chunks/workout-tidy-${String(i).padStart(2, "0")}.txt?v=weights-20261223-1`);
+    // Immutable release directory: older service workers cannot satisfy these paths with legacy chunks.
+    const chunkRelease = "mm-20261224-targeted-poses-1";
+    const urls = Array.from({length:21}, (_, i) => `app-chunks/releases/${chunkRelease}/workout-tidy-${String(i).padStart(2, "0")}.txt`);
 
     const pieces = await Promise.all(urls.map(async url => { const r = await fetch(url); if (!r.ok) throw new Error("Workout app could not load"); return r.text(); }));
     const script = document.createElement("script"); script.textContent = pieces.join(""); document.body.appendChild(script);
