@@ -1,0 +1,68 @@
+,{d:'M207 35V165M165 34H208M113 140H150M119 140V151M144 140V151',fill:'none',stroke:'#9a86ae','stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'}),el('circle',{cx:177,cy:43,r:6,fill:'#29213a',stroke:'#d2bde1','stroke-width':2}));
+    cable=el('path',{fill:'none',stroke:'#e0d0e9','stroke-width':1.8}); handle=el('path',{fill:'none',stroke:'#f0c4e2','stroke-width':4.4,'stroke-linecap':'round'}); env.append(cable,handle);
+  } else if(id==='cablerow'){
+    env.append(el('path',{d:'M102 145H145M109 145V154M139 145V154M197 121V160M192 160H203',fill:'none',stroke:'#9a86ae','stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'}),el('circle',{cx:193,cy:128,r:5,fill:'#29213a',stroke:'#d2bde1','stroke-width':2}));
+    cable=el('path',{fill:'none',stroke:'#e0d0e9','stroke-width':1.8}); handle=el('path',{fill:'none',stroke:'#f0c4e2','stroke-width':4.4,'stroke-linecap':'round'}); env.append(cable,handle);
+  }
+  env.append(el('path',{d:'M19 188H221',stroke:'#766286','stroke-width':1.8,'stroke-linecap':'round'}),el('path',{d:'M20 189H220V214H20Z',fill:`url(#${uid}-floor)`})); svg.append(env);
+
+  const figure=el('g',{'stroke-linecap':'round','stroke-linejoin':'round'}), limbs=[];
+  for(let side=0;side<2;side++) for(const [a,b,type] of [['sh','el','arm'],['el','wr','arm'],['hip','knee','leg'],['knee','ankle','leg'],['ankle','toe','foot']]){
+    const w=type==='leg'?13:type==='foot'?7:10.5;
+    const edge=el('path',{fill:'none',stroke:'#533a5b','stroke-width':w+4,opacity:'.95'}), body=el('path',{fill:'none',stroke:type==='leg'?'#dda0d2':'#d4a0dd','stroke-width':w}), hi=el('path',{fill:'none',stroke:'#ffe1f3','stroke-width':Math.max(1.5,w*.17),opacity:'.65'});
+    figure.append(edge,body,hi); limbs.push({edge,body,hi,a,b,side});
+  }
+  const torsoEdge=el('path',{fill:'none',stroke:'#533a5b','stroke-width':29}), torso=el('path',{fill:'none',stroke:'#e4a8d7','stroke-width':23}), spine=el('path',{fill:'none',stroke:'#ffe2f3','stroke-width':2.2,opacity:'.8'}), neck=el('path',{fill:'none',stroke:'#dca5d9','stroke-width':8}), pelvis=el('path',{fill:'none',stroke:'#9f6f9e','stroke-width':8});
+  const backViewIds=['seatedbandoverhead','kneelingbandpullapart','kneelingbandalternatereach'];
+  const bandMuscles=backViewIds.includes(id)?el('g',{'aria-hidden':'true','stroke-linejoin':'round','stroke-linecap':'round'}):null;
+  if(bandMuscles){
+    // Rear-view muscle regions are illustrative overlays on the torso, not measured activation.
+    bandMuscles.append(
+      el('path',{d:'M120 64 C115 67 110 70 108 75 Q112 78 115 84 Q118 80 120 77 Q122 80 125 84 Q128 78 132 75 C130 70 125 67 120 64Z',fill:'#ff765c','fill-opacity':'.76',stroke:'#ffe7a5','stroke-opacity':'.95','stroke-width':'1.05'}),
+      el('path',{d:'M119 77 C115 79 112 82 112 86 Q114 91 118 95 Q120 89 120 82Z',fill:'#df477d','fill-opacity':'.79',stroke:'#ffd3e2','stroke-opacity':'.92','stroke-width':'.9'}),
+      el('path',{d:'M121 77 C125 79 128 82 128 86 Q126 91 122 95 Q120 89 120 82Z',fill:'#df477d','fill-opacity':'.79',stroke:'#ffd3e2','stroke-opacity':'.92','stroke-width':'.9'}),
+      el('path',{d:'M108 69 C103 69 101 73 102 78 Q104 83 110 82 Q114 80 116 75 Q113 71 108 69Z',fill:'#f47f9d','fill-opacity':'.65',stroke:'#ffd0df','stroke-opacity':'.75','stroke-width':'.8'}),
+      el('path',{d:'M132 69 C137 69 139 73 138 78 Q136 83 130 82 Q126 80 124 75 Q127 71 132 69Z',fill:'#f47f9d','fill-opacity':'.65',stroke:'#ffd0df','stroke-opacity':'.75','stroke-width':'.8'})
+    );
+  }
+  figure.append(torsoEdge,torso); if(bandMuscles)figure.append(bandMuscles); figure.append(spine,neck,pelvis);
+  const backViewBun=backViewIds.includes(id)?el('ellipse',{rx:4.3,ry:3.5,fill:'#70476f',stroke:'#f5cce8','stroke-width':1}):null;
+  const head=el('ellipse',{rx:10.2,ry:11.4,fill:'#edbce2',stroke:'#fff0fb','stroke-width':1.8}), face=el('g',{fill:'none',stroke:'#53324f','stroke-width':1.5,'stroke-linecap':'round'}); if(backViewIds.includes(id))face.setAttribute('display','none');
+  face.append(el('path'),el('path'),el('path')); figure.append(head,face); if(backViewBun)figure.append(backViewBun);
+  const joints=[];
+  for(const key of ['sh','el','wr','hip','knee','ankle']) for(let side=0;side<2;side++){
+    const outer=el('circle',{r:key==='hip'?5:4,fill:'#8f5f91',stroke:'#f5cce8','stroke-width':1.4}), inner=el('circle',{r:2,fill:'#ffdef1'}); figure.append(outer,inner); joints.push({outer,inner,key,side});
+  }
+  const palms=[];
+  for(let side=0;side<2;side++){const g=el('g',{fill:'none',stroke:'#f2c7e6','stroke-width':1.6,'stroke-linecap':'round'});g.append(el('ellipse',{cx:2,rx:4,ry:2.7,fill:'#eab6dc',stroke:'#ffe0f2'}),el('path'));figure.append(g);palms.push(g);}
+  const marks=el('g',{'aria-hidden':'true'}), markNodes=[];
+  for(let i=0;i<8;i++){const m=el('g',{opacity:'0','pointer-events':'none'});m.append(el('ellipse',{rx:7,ry:2.2,fill:'#d6a7ee',opacity:'.36'}),el('circle',{r:3.5,fill:'none',stroke:'#f7d6ff','stroke-width':1.1}),el('circle',{r:1,fill:'#fff1ff'}));marks.append(m);markNodes.push(m);}
+  svg.append(marks,figure);
+
+
+  const dumbbells=[];
+  if(['floorpress','weighteddeadbug','dumbbellpullover','shoulderpress','lateralraise'].includes(id)){
+    for(let i=0;i<(['floorpress','shoulderpress','lateralraise'].includes(id)?2:1);i++){
+      const g=el('g',{'aria-hidden':'true',fill:'#d8c6e5',stroke:'#fff0ff','stroke-width':1.4,'stroke-linecap':'round'});
+      g.append(el('path',{d:'M-8 0H8',stroke:'#fff0ff','stroke-width':2.5}),el('rect',{x:-13,y:-4,width:4,height:8,rx:1}),el('rect',{x:9,y:-4,width:4,height:8,rx:1}));svg.append(g);dumbbells.push(g);
+    }
+  }
+  const handBandIds=['seatedbandoverhead','kneelingbandpullapart','kneelingbandalternatereach'];
+  const band=['seatedhipflexor',...handBandIds].includes(id)?el('path',{fill:'none',stroke:handBandIds.includes(id)?'#63c5f3':'#d6a8ff','stroke-width':handBandIds.includes(id)?5:4,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':handBandIds.includes(id)?'none':'3 2'}):null;
+  // Keep one continuous band above the figure so the upper-back segment remains visible.
+  if(band&&id!=='kneelingbandpullapart')svg.append(band);
+  if(band&&id==='kneelingbandpullapart')svg.append(band);
+  const bandOverlay=['bandedsidelegraise','bandedglutebridge','bandedquadrupedkickback','bandedseatedkneeextension'].includes(id)?el('g',{'aria-hidden':'true',fill:'none',stroke:'#d4a7ff','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'4 2'}):null;
+  if(bandOverlay){bandOverlay.append(el('path'),el('path'));svg.append(bandOverlay);}
+  const support=['reverseplank','seatedhipflexor','reclinedhero','bandedquadrupedkickback','bandedseatedkneeextension'].includes(id)?el('g',{'aria-hidden':'true',fill:'none',stroke:'#f2d6eb','stroke-width':2.1,'stroke-linecap':'round','stroke-linejoin':'round'}):null;
+  if(support){support.append(el('path'),el('path'));svg.append(support);}
+  const reelQuadruped=['quadrupedbentkickback','quadrupedstraightkickback','quadrupedkneedrive','quadrupedsidepulse'].includes(id);
+  const ankleCuffs=reelQuadruped?[0,1].map(()=>{const g=el('g',{'aria-hidden':'true'});g.append(el('rect',{x:-5,y:-3,width:10,height:6,rx:2,fill:'#33303a',stroke:'#d5ccd8','stroke-width':1.2}));svg.append(g);return g;}):[];
+  const thighBand=reelQuadruped?[0,1].map(()=>{const p=el('path',{fill:'none',stroke:'#cf4d91','stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'});svg.append(p);return p;}):[];
+  const caption=el('text',{x:120,y:195,fill:'#e8d8f0','font-size':6.7,'font-family':'system-ui, sans-serif','text-anchor':'middle'}), lines=[''];
+  if(handBandIds.includes(id))caption.setAttribute('y','200');
+  for(const word of String(cue).split(/\s+/)){let n=lines.length-1;if((lines[n]+' '+word).trim().length>34&&lines.length<4)lines.push(word);else lines[n]=(lines[n]+' '+word).trim();}
+  lines.slice(0,4).forEach((line,i)=>{const t=el('tspan',{x:120,dy:i?7:0});t.textContent=line;caption.append(t);});svg.append(caption);
+  if(handBandIds.includes(id)){
+    const legend=el('g',{'aria-hidden':'true','font-family':'system-ui, sans-serif','text-anchor':'middle'});
+    legend.append(el('rect',{x:24,y:175,width:192,height:17,rx:4,fill:'#241b30',stroke:'#8b6e9f','stroke-width':'.9',opacity:'.9
