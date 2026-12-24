@@ -1,0 +1,80 @@
+8'}));
+    const title=el('text',{x:120,y:182,fill:'#ffd8e6','font-size':5.5});title.textContent='Shoulders + upper back';
+    const note=el('text',{x:120,y:189,fill:'#d9c9e2','font-size':4.9});note.textContent='Illustrative regions · not precise activation';
+    legend.append(title,note);svg.append(legend);
+  }
+  while(container.firstChild)container.removeChild(container.firstChild);
+  container.appendChild(svg);
+
+  const center=pair=>[(pair[0][0]+pair[1][0])/2,(pair[0][1]+pair[1][1])/2];
+  function draw(p){
+    const [sx,sy]=center(p.sh),[hx,hy]=center(p.hip),mx=(sx+hx)/2,my=(sy+hy)/2+(Number(p.arch)||0),d=`M${sx} ${sy} Q${mx} ${my} ${hx} ${hy}`;
+    torsoEdge.setAttribute('d',d);torso.setAttribute('d',d);spine.setAttribute('d',`M${sx} ${sy} Q${mx} ${my-1} ${hx} ${hy}`);
+    if(bandMuscles){
+      const span=Math.abs(p.sh[1][0]-p.sh[0][0]),wristY=(p.wr[0][1]+p.wr[1][1])/2,shoulderY=(p.sh[0][1]+p.sh[1][1])/2;
+      let effort=id==='seatedbandoverhead'?(shoulderY-wristY-4)/50:id==='kneelingbandpullapart'?(Math.abs(p.wr[1][0]-p.wr[0][0])-55)/125:(shoulderY-wristY)/45;
+      effort=Math.max(0,Math.min(1,effort));
+      bandMuscles.setAttribute('transform',`translate(${sx} ${sy}) scale(${span/24} 1) translate(-120 -75)`);
+      bandMuscles.setAttribute('opacity',(0.52+effort*.46).toFixed(2));
+    }
+    neck.setAttribute('d',`M${p.head[0]} ${p.head[1]+8} L${p.neck[0]} ${p.neck[1]} L${sx} ${sy}`);pelvis.setAttribute('d',linePath(p.hip[0],p.hip[1]));
+    limbs.forEach(({edge,body,hi,a,b,side})=>{const q=p[a][side],r=p[b][side],path=linePath(q,r);edge.setAttribute('d',path);body.setAttribute('d',path);hi.setAttribute('d',`M${q[0]-.8} ${q[1]-.8} L${r[0]-.8} ${r[1]-.8}`);});
+    head.setAttribute('cx',p.head[0]);head.setAttribute('cy',p.head[1]);if(backViewBun){backViewBun.setAttribute('cx',p.head[0]);backViewBun.setAttribute('cy',p.head[1]-11.5);}
+    const fx=p.head[0]+(sx>=p.head[0]?2.4:-5.4);
+    face.children[0].setAttribute('d',`M${fx} ${p.head[1]-2.4}q1.2 -1.3 2.4 0`);face.children[1].setAttribute('d',`M${fx+3.1} ${p.head[1]-2.4}q1.2 -1.3 2.4 0`);face.children[2].setAttribute('d',`M${fx+1} ${p.head[1]+2.5}q2 1.6 4 0`);
+    joints.forEach(({outer,inner,key,side})=>{const [x,y]=p[key][side];outer.setAttribute('cx',x);outer.setAttribute('cy',y);inner.setAttribute('cx',x);inner.setAttribute('cy',y);});
+    palms.forEach((g,side)=>{const [x,y]=p.wr[side],[ex,ey]=p.el[side],a=Math.atan2(y-ey,x-ex)*180/Math.PI;g.setAttribute('transform',`translate(${x} ${y}) rotate(${a})`);g.children[1].setAttribute('d','M4 0l3 -2m-3 2l3 0m-3 0l2 2');});
+    ankleCuffs.forEach((g,i)=>{const [x,y]=p.ankle[i],[kx,ky]=p.knee[i],a=Math.atan2(y-ky,x-kx)*180/Math.PI;g.setAttribute('transform',`translate(${x} ${y}) rotate(${a})`);});
+    thighBand.forEach((node,i)=>{const h=p.hip[i],k=p.knee[i],dx=k[0]-h[0],dy=k[1]-h[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,x=h[0]+dx*.58,y=h[1]+dy*.58;node.setAttribute('d',`M${x-nx*5} ${y-ny*5} Q${x} ${y-ny*8} ${x+nx*5} ${y+ny*5} Q${x} ${y+ny*8} ${x-nx*5} ${y-ny*5}`);});
+    if(cable&&handle){const [x,y]=center(p.wr),anchor=id==='pulldown'?[177,43]:[193,128];cable.setAttribute('d',linePath(anchor,[x,y]));handle.setAttribute('d',linePath(p.wr[0],p.wr[1]));}
+    if(band){if(handBandIds.includes(id)){const [a,b]=p.wr,mid=(a[0]+b[0])/2;if(id==='kneelingbandpullapart'){const backY=(p.sh[0][1]+p.sh[1][1])/2;band.setAttribute('d',`M${a[0]} ${a[1]} Q${mid} ${backY+5} ${b[0]} ${b[1]}`);}else if(id==='kneelingbandalternatereach'){band.setAttribute('d',`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`);}else{band.setAttribute('d',`M${a[0]} ${a[1]} Q${mid} ${Math.min(a[1],b[1])-5} ${b[0]} ${b[1]}`);}}else{const [a0,a1]=p.ankle,[t0,t1]=p.toe;band.setAttribute('d',`M${a0[0]} ${a0[1]} Q${a0[0]+4} ${a0[1]+5} ${t0[0]} ${t0[1]} Q${(t0[0]+t1[0])/2} ${(t0[1]+t1[1])/2+5} ${t1[0]} ${t1[1]} Q${t1[0]-4} ${t1[1]-5} ${a1[0]} ${a1[1]} Q${(a0[0]+a1[0])/2} ${(a0[1]+a1[1])/2-6} ${a0[0]} ${a0[1]}`);}}
+    if(bandOverlay){
+      const paths=[...bandOverlay.children];
+      const loopAt=(a,b,t)=>{const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,tx=dx/len,ty=dy/len;return `M${x-tx*3} ${y-ty*3} C${x-tx*3+nx*5} ${y-ty*3+ny*5} ${x+tx*3+nx*5} ${y+ty*3+ny*5} ${x+tx*3} ${y+ty*3} C${x+tx*3-nx*5} ${y+ty*3-ny*5} ${x-tx*3-nx*5} ${y-ty*3-ny*5} ${x-tx*3} ${y-ty*3}`};
+      if(id==='bandedsidelegraise'||id==='bandedglutebridge')p.hip.forEach((hip,i)=>paths[i].setAttribute('d',loopAt(hip,p.knee[i],id==='bandedglutebridge'?.72:.55)));
+      else{const a=p.ankle[0],b=p.ankle[1],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];paths[0].setAttribute('d',`M${a[0]} ${a[1]} Q${mid[0]} ${mid[1]-8} ${b[0]} ${b[1]}`);paths[1].setAttribute('d',loopAt(b,p.toe[1],.22));}
+    }
+    if(support)p.wr.forEach(([x,y],i)=>support.children[i].setAttribute('d',`M${x} ${y} l-5 1 m1 -1 l-3 -3 m4 3 l-2 -4 m5 4 l0 -4`));
+    dumbbells.forEach((g,i)=>{let x,y,a;if(['floorpress','shoulderpress','lateralraise'].includes(id)){[x,y]=p.wr[i];a=Math.atan2(y-p.el[i][1],x-p.el[i][0])*180/Math.PI+90;}else{[x,y]=center(p.wr);a=Math.atan2(p.wr[1][1]-p.wr[0][1],p.wr[1][0]-p.wr[0][0])*180/Math.PI;}g.setAttribute('transform',`translate(${x} ${y}) rotate(${a})`);});
+    const anchors=[];for(const k of ['wr','knee','ankle','toe'])for(const pt of p[k])if(pt[1]>=174)anchors.push(pt);
+    markNodes.forEach((node,i)=>{const pt=anchors[i];node.setAttribute('opacity',pt?'.94':'0');if(pt)node.setAttribute('transform',`translate(${pt[0]} ${Math.min(185,pt[1]+2)})`);});
+  }
+
+  let raf=0,stopped=false,paused=false,startAt=0,pausedAt=0;
+  const reduced=global.matchMedia&&global.matchMedia('(prefers-reduced-motion: reduce)');
+  const fixedHold=['bridgehold','singleleghold'].includes(id);
+  const staticIndex=id==='bridgehold'?Math.min(1,frames.length-1):(id==='singleleghold'?Math.min(1,frames.length-1):Math.floor(frames.length/2));
+  const segmentMs=['seatedbandoverhead','kneelingbandpullapart','kneelingbandalternatereach'].includes(id)?650:id==='catcow'||id==='childpose'?1900:1350;
+  const holdMs={catcow:250,childpose:450,cobrastretch:400};
+  const durations=frames.map(()=>segmentMs+(holdMs[id]||0));
+  const total=durations.reduce((a,b)=>a+b,0);
+  function tick(now){
+    if(stopped||paused)return;
+    if(reduced&&reduced.matches){draw(frames[staticIndex]);raf=0;return;}
+    if(!startAt)startAt=now;
+    let t=(now-startAt)%total,index=0;
+    while(index<durations.length-1&&t>=durations[index]){t-=durations[index];index++;}
+    const hold=durations[index]-segmentMs;
+    const next=(index+1)%frames.length;
+    const progress=t<hold?0:(t-hold)/segmentMs;
+    const eased=(1-Math.cos(Math.PI*Math.max(0,Math.min(1,progress))))/2;
+    draw(interpolate(frames[index],frames[next],eased));
+    raf=global.requestAnimationFrame(tick);
+  }
+  draw(frames[(fixedHold||(reduced&&reduced.matches))?staticIndex:0]);
+  if(!(fixedHold||reduced&&reduced.matches))raf=global.requestAnimationFrame(tick);
+  function onMotionChange(event){if(event.matches){if(raf)global.cancelAnimationFrame(raf);raf=0;draw(frames[staticIndex]);}else if(!fixedHold&&!stopped&&!paused&&!raf)raf=global.requestAnimationFrame(tick);}
+  if(reduced&&reduced.addEventListener)reduced.addEventListener('change',onMotionChange);
+  const clock=()=>global.performance&&global.performance.now?global.performance.now():Date.now();
+  const cleanup=()=>{if(stopped)return;stopped=true;if(raf)global.cancelAnimationFrame(raf);raf=0;if(reduced&&reduced.removeEventListener)reduced.removeEventListener('change',onMotionChange);if(svg.parentNode===container)container.removeChild(svg);if(instances.get(container)===cleanup)instances.delete(container);};
+  cleanup.pause=()=>{if(stopped||paused)return;paused=true;pausedAt=clock();if(raf)global.cancelAnimationFrame(raf);raf=0;};
+  cleanup.resume=()=>{if(stopped||!paused)return;paused=false;if(startAt)startAt+=clock()-pausedAt;if(!(fixedHold||reduced&&reduced.matches))raf=global.requestAnimationFrame(tick);};
+  instances.set(container,cleanup);
+  return cleanup;
+}
+
+
+
+
+// Restored and source-checked animation refreshes from the broad renderer draft.
+frameSets["birddog"] = [{"head":[49,107],"neck":[62,120],"sh":[[73,127],[81,127]],"el":[[74,153],[81,153]],"wr":[[74,180],[81,180]],"hip":[[120,129],[127
