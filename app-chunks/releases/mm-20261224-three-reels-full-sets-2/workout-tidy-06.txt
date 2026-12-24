@@ -1,0 +1,102 @@
+e': 8.8, 'font-family': 'system-ui, sans-serif', 'font-weight': 700 });
+wrapSvgLabel(heading, title, 40, 10); svg.append(heading);
+if (id === 'wallpushup') svg.append(el('path', { d: 'M42 68V186', stroke: '#8f7da4', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: '.78' }));
+if (id === 'boxalternategleg') {
+svg.append(el('rect', { x: 42, y: 151, width: 67, height: 34, rx: 4, fill: '#352641', stroke: '#a98cbd', 'stroke-width': 2 }));
+svg.append(el('path', { d: 'M42 151H109', stroke: '#d1b4e3', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+}
+const matIds = new Set(['bandedsidelegraise','bandedglutebridge','bandedquadrupedkickback','bandedseatedkneeextension','deadbug','hyperextension','bottomleglift','backbowpulls','clamshell','flutterkicks','proney','sidelift','floorpress','pronecurl','pronerow','kneerock','bridge','catcow','childpose','slidercurl','forearmkneelifts','heeltaps','bridgehold','bridgemarches','supinearmleg','kneelsideextend','weighteddeadbug','dumbbellpullover','cobrastretch','donkeysidekick','bridgeheellift','frogleglift','modifiedplank','reverseplank','seatedhipflexor']);
+if (matIds.has(id)) {
+const mat = el('g', { 'aria-hidden': 'true' });
+mat.append(el('rect', { x: 31, y: 178, width: 178, height: 11, rx: 5.5, fill: '#30243d', stroke: '#8d75a1', 'stroke-width': 1.2 }));
+mat.append(el('path', { d: 'M38 181H202', stroke: '#b29bc2', 'stroke-width': 0.8, opacity: '.42' }));
+svg.append(mat);
+}
+let equipmentCable = null, equipmentHandle = null;
+if (id === 'pulldown') {
+svg.append(el('path', { d: 'M204 38V164M169 35H205M111 139H148M117 139V151M144 139V151', fill: 'none', stroke: '#9a86ae', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+svg.append(el('circle', { cx: 177, cy: 43, r: 6, fill: '#29213a', stroke: '#c7addc', 'stroke-width': 2 }));
+equipmentCable = el('path', { fill: 'none', stroke: '#d8c6e5', 'stroke-width': 1.6 });
+equipmentHandle = el('path', { fill: 'none', stroke: '#e6b8dc', 'stroke-width': 4, 'stroke-linecap': 'round' });
+svg.append(equipmentCable);
+} else if (id === 'cablerow') {
+svg.append(el('path', { d: 'M105 145H144M111 145V153M140 145V153M194 121V158M190 158H202', fill: 'none', stroke: '#9a86ae', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+equipmentCable = el('path', { fill: 'none', stroke: '#d8c6e5', 'stroke-width': 1.6 });
+equipmentHandle = el('path', { fill: 'none', stroke: '#e6b8dc', 'stroke-width': 4, 'stroke-linecap': 'round' });
+svg.append(equipmentCable);
+}
+svg.append(el('path', { d: 'M24 187H216', stroke: '#69577b', 'stroke-width': 2, 'stroke-linecap': 'round' }));
+svg.append(el('ellipse', { cx: 122, cy: 186, rx: 47, ry: 4, fill: '#080811', opacity: '.5' }));
+
+const figure = el('g', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+const torso = el('path', { fill: 'none', stroke: '#e5a2d8', 'stroke-width': 18 });
+const spine = el('path', { fill: 'none', stroke: '#ffd6ef', 'stroke-width': 2.4, opacity: '.72' });
+const limbs = [];
+for (let i=0;i<2;i++) {
+for (const pair of [['sh','el'],['el','wr'],['hip','knee'],['knee','ankle'],['ankle','toe']]) {
+const p = el('path', { fill: 'none', stroke: pair[0] === 'hip' || pair[0] === 'knee' || pair[0] === 'ankle' ? '#e5a2d8' : '#c797eb', 'stroke-width': pair[0] === 'ankle' ? 7 : 8 });
+limbs.push({ node:p, a:pair[0], b:pair[1], i }); figure.append(p);
+}
+}
+figure.append(torso, spine);
+const head = el('circle', { r: 12, fill: '#e9b5df', stroke: '#ffd6ef', 'stroke-width': 2 });
+const face = el('path', { fill: 'none', stroke: '#493454', 'stroke-width': 1.7, 'stroke-linecap':'round' });
+figure.append(head, face);
+const joints = [];
+['el','wr','knee','ankle'].forEach(key => [0,1].forEach(i => { const c=el('circle',{r:key==='wr'?2.3:2.8,fill:'#f3c3e6'}); joints.push({node:c,key,i}); figure.append(c); }));
+svg.append(figure);
+const dumbbell = ['weighteddeadbug','dumbbellpullover'].includes(id) ? el('g', { 'aria-hidden':'true', fill:'#d8c6e5', stroke:'#f2eaff', 'stroke-width':1.4, 'stroke-linecap':'round' }) : null;
+if (dumbbell) { dumbbell.append(el('path',{d:'M-8 0H8',stroke:'#f2eaff','stroke-width':2.5})); dumbbell.append(el('rect',{x:-13,y:-4,width:4,height:8,rx:1})); dumbbell.append(el('rect',{x:9,y:-4,width:4,height:8,rx:1})); svg.append(dumbbell); }
+const resistanceBand = id === 'seatedhipflexor' ? el('path', { fill: 'none', stroke: '#d4a7ff', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': '3 2' }) : null;
+if (resistanceBand) svg.append(resistanceBand);
+const bandOverlay = ['bandedsidelegraise','bandedglutebridge','bandedquadrupedkickback','bandedseatedkneeextension'].includes(id) ? el('g', { 'aria-hidden':'true', fill:'none', stroke:'#d4a7ff', 'stroke-width':3, 'stroke-linecap':'round', 'stroke-linejoin':'round', 'stroke-dasharray':'4 2' }) : null;
+if (bandOverlay) { bandOverlay.append(el('path'),el('path')); svg.append(bandOverlay); }
+const reelQuadruped = ['quadrupedbentkickback','quadrupedstraightkickback','quadrupedkneedrive','quadrupedsidepulse'].includes(id);
+const ankleWeights = reelQuadruped ? el('g', { 'aria-hidden':'true', fill:'#8f7f9b', stroke:'#f2d6eb', 'stroke-width':1.2 }) : null;
+if (ankleWeights) { for (let i=0;i<2;i++) { const cuff=el('rect',{x:-5,y:-4,width:10,height:8,rx:2}); const weight=el('rect',{x:-4,y:-2,width:8,height:6,rx:1,fill:'#c5a8ce'}); const g=el('g');g.append(cuff,weight);ankleWeights.append(g); } svg.append(ankleWeights); }
+const thighBand = reelQuadruped ? el('path',{ 'aria-hidden':'true', fill:'none', stroke:'#ea83b5', 'stroke-width':3, 'stroke-linecap':'round', 'stroke-linejoin':'round' }) : null;
+if(thighBand)svg.append(thighBand);
+const contactHands = ['quadrupedbentkickback','quadrupedstraightkickback','quadrupedkneedrive','quadrupedsidepulse','reverseplank','seatedhipflexor','bandedquadrupedkickback','bandedseatedkneeextension'].includes(id) ? el('g', { 'aria-hidden': 'true', fill: 'none', stroke: '#f0c8e4', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) : null;
+if (contactHands) { contactHands.append(el('path'), el('path')); svg.append(contactHands); }
+if (equipmentHandle) svg.append(equipmentHandle);
+const caption = el('text', { x: 120, y: 208, fill: '#d7c7e6', 'font-size': 7.1, 'font-family': 'system-ui, sans-serif', 'text-anchor': 'middle' });
+wrapSvgLabel(caption, cue, 48, 9); svg.append(caption);
+container.replaceChildren(svg);
+
+function draw(p) {
+const s = p.sh, h = p.hip;
+const midX = (s[0][0] + s[1][0] + h[0][0] + h[1][0]) / 4;
+const midY = (s[0][1] + s[1][1] + h[0][1] + h[1][1]) / 4 + p.arch;
+const start = [(s[0][0]+s[1][0])/2, (s[0][1]+s[1][1])/2];
+const end = [(h[0][0]+h[1][0])/2, (h[0][1]+h[1][1])/2];
+const torsoD = `M${start[0]} ${start[1]} Q${midX} ${midY} ${end[0]} ${end[1]}`;
+torso.setAttribute('d', torsoD); spine.setAttribute('d', torsoD);
+if (equipmentCable) {
+const handleMid = [(p.wr[0][0] + p.wr[1][0]) / 2, (p.wr[0][1] + p.wr[1][1]) / 2];
+equipmentCable.setAttribute('d', linePath(id === 'pulldown' ? [177, 43] : [193, 128], handleMid));
+equipmentHandle.setAttribute('d', linePath(p.wr[0], p.wr[1]));
+if(overheadBand)overheadBand.setAttribute('d',linePath(p.wr[0],p.wr[1]));
+}
+limbs.forEach(({node,a,b,i}) => node.setAttribute('d', linePath(p[a][i],p[b][i])));
+if (dumbbell) { const a=p.wr[0],b=p.wr[1],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI; dumbbell.setAttribute('transform',`translate(${x} ${y}) rotate(${angle})`); }
+if (ankleWeights) p.ankle.forEach(([x,y],i)=>ankleWeights.children[i].setAttribute('transform',`translate(${x} ${y})`));
+if (thighBand) {
+ const loops=p.hip.map((h,i)=>{const k=p.knee[i],t=.42,x=h[0]+(k[0]-h[0])*t,y=h[1]+(k[1]-h[1])*t,dx=k[0]-h[0],dy=k[1]-h[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,tx=dx/len,ty=dy/len;return `M${x-tx*2-nx*4} ${y-ty*2-ny*4} C${x-tx*2+nx*4} ${y-ty*2+ny*4} ${x+tx*2+nx*4} ${y+ty*2+ny*4} ${x+tx*2-nx*4} ${y+ty*2-ny*4}`});
+ thighBand.setAttribute('d',loops.join(' '));
+}
+if (resistanceBand) {
+const [a0,a1] = p.ankle, [t0,t1] = p.toe;
+resistanceBand.setAttribute('d', `M${a0[0]} ${a0[1]} Q${a0[0]+4} ${a0[1]+6} ${t0[0]} ${t0[1]} Q${(t0[0]+t1[0])/2} ${(t0[1]+t1[1])/2+5} ${t1[0]} ${t1[1]} Q${t1[0]-4} ${t1[1]-6} ${a1[0]} ${a1[1]} Q${(a0[0]+a1[0])/2} ${(a0[1]+a1[1])/2-6} ${a0[0]} ${a0[1]}`);
+}
+if (contactHands) {
+p.wr.forEach(([x,y],i) => {
+const fingerSpread = i === 0 ? -1 : 1;
+contactHands.children[i].setAttribute('d', `M${x} ${y} l-5 1 m1 -1 l-3 -3 m4 3 l-2 -4 m5 4 l0 -4`);
+contactHands.children[i].setAttribute('transform', `translate(0 ${fingerSpread * 2})`);
+});
+}
+if (bandOverlay) {
+ const paths=[...bandOverlay.children];
+ const loopAt=(a,b,t)=>{const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,tx=dx/len,ty=dy/len;return `M${x-tx*3} ${y-ty*3} C${x-tx*3+nx*5} ${y-ty*3+ny*5} ${x+tx*3+nx*5} ${y+ty*3+ny*5} ${x+tx*3} ${y+ty*3} C${x+tx*3-nx*5} ${y+ty*3-ny*5} ${x-tx*3-nx*5} ${y-ty*3-ny*5} ${x-tx*3} ${y-ty*3}`};
+ if(id==='bandedsidelegraise'||id==='bandedglutebridge') p.hip.forEach((hip,i)=>paths[i].setAttribute('d',loopAt(hip,p.knee[i],id==='bandedglutebridge'?.72:.55)));
+ else {const a=p.ankle[0],b=p.ankle[1],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2
