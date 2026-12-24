@@ -1,0 +1,51 @@
+ip abductors','Hamstrings'],rest:0,moves:[
+{name:'Pointed side-lying leg lifts and pulses',demo:'balletsidelegraise',mode:'manual',manual:true,cue:'Point and lengthen the upper leg; lift, lower and add the small pulses shown. The reel gives no count or duration.'},
+{name:'Alternating single-leg bridges',demo:'singlelegbridgealternating',mode:'manual',manual:true,cue:'Lift into a bridge and alternate one small foot lift at a time, keeping hips level. The reel gives no count or duration.'},
+{name:'Standing ballet side extension',demo:'balletsideextension',mode:'manual',manual:true,perSide:true,cue:'Extend a straight pointed leg gently to the side and return. Switch sides. The unclear ending is not added as a separate movement.'}
+]},
+{id:'reel_band_20261224',name:'Kneeling Heel-Sit Band Sequence',category:'Upper body',desc:'Shoulders · Upper back · Arms',targets:['Shoulders','Upper back','Upper arms'],rest:0,moves:[
+{name:'Kneeling heel-sit band overhead raise',demo:'seatedbandoverhead',mode:'manual',manual:true,cue:'Sit upright on your heels. Raise the band wide overhead, bend your elbows to lower it behind your head toward shoulder level, then return overhead. The source gives no count or duration.'},
+{name:'Kneeling heel-sit band pull-apart',demo:'kneelingbandpullapart',mode:'manual',manual:true,cue:'Sit upright on your heels with the band across your upper back. Extend both arms outward at shoulder height, then return. The source gives no count or duration.'},
+{name:'Kneeling heel-sit alternating band reach',demo:'kneelingbandalternatereach',mode:'manual',manual:true,cue:'Sit upright on your heels. Alternate one arm reaching overhead while the other stays bent and lower, changing sides with the band angled. The source gives no count or duration.'},
+{name:'Kneeling heel-sit overhead band side lean',demo:'kneelingbandsidelean',mode:'manual',manual:true,cue:'Sit upright on your heels with both arms overhead. Lean gently left and right. The source gives no count or duration.'}
+]},
+{id:'reel_quadruped_20261224',name:'Quadruped Weighted Leg Series',category:'Lower body',desc:'Glutes · Hamstrings · Hip abductors',targets:['Glutes','Hamstrings','Hip abductors'],rest:0,moves:[
+{name:'Bent-knee quadruped kickbacks',demo:'quadrupedbentkickback',mode:'manual',manual:true,sets:1,reps:20,perSide:true,cue:'Use ankle weights as shown if comfortable; the thigh loop is optional. Keep the back steady. 20 repetitions each side.'},
+{name:'Straight-leg quadruped kickbacks',demo:'quadrupedstraightkickback',mode:'manual',manual:true,sets:1,reps:20,perSide:true,cue:'Extend the leg behind you without arching. 20 repetitions each side.'},
+{name:'Quadruped kickback with knee drive',demo:'quadrupedkneedrive',mode:'manual',manual:true,sets:1,reps:20,doseNote:'20 reps shown · side-count unclear',cue:'Kick back then draw the knee forward. 20 repetitions shown; per-side or total is unclear.'},
+{name:'Straight-leg quadruped side lifts',demo:'quadrupedsidepulse',mode:'manual',manual:true,sets:1,reps:20,doseNote:'20 reps shown · side-count unclear',cue:'Lift one straight leg out to the side and lower with control. 20 repetitions are shown; whether that is per side or total is unclear.'}
+]}
+];
+for(const w of reelRoutines)presets.push(w);
+const library=[];
+function addLibraryEntry(move,workout){if(!move||typeof move!=='object'||!move.name)return;const m={...move},id=String(move.demo||'');if(!custom.includes(workout))clearBuiltinCue(m);if(id==='mirrordrill'||!window.SpookyDemos.exerciseIds.includes(id))m.demo='';m.mode=inferMode(m);if(workout)m.sourceWorkout={id:workout.id||'',name:workout.name||'',category:workout.category||'',sources:Array.isArray(workout.sources)?workout.sources.map(x=>({...x})):[],link:workout.link||''};const key=[m.name,m.demo||'',m.cue||'',workout?.id||''].join('¦');if(library.some(x=>x._key===key))return;m._key=key;library.push(m)}
+for(const w of presets)if(validWorkout(w))for(const m of w.moves)addLibraryEntry(m,w);
+
+for(const [id,x] of Object.entries(ex))if(!library.some(m=>m.name===x.name&&m.demo===id))addLibraryEntry({name:x.name,demo:id,cue:x.cue,mode:'timed',seconds:45},{id:'exercise_demo',name:'Built-in demo library',category:'Built-in move'});
+const liveFloorSource={id:'lying_model_live',name:'Previous app-added exercise library',category:'App-added moves · not creator recommendations',sources:[]};
+const previousLiveMoves=[
+{name:'Warm-up: slow breathing and knee rocks',seconds:60,demo:'kneerock',warm:true,cue:'On your back, knees bent and feet down. Breathe easily and gently rock knees in a small comfortable range.'},
+{name:'Warm-up: easy heel taps',seconds:60,demo:'heeltaps',warm:true,cue:'On your back, alternate slow heel taps. Keep both feet down and march gently instead if easier.'},
+{name:'Warm-up: easy bridges',seconds:60,demo:'bridge',warm:true,cue:'Lift and lower hips slowly through a small comfortable range.'},
+{name:'Warm-up: easy arm presses',seconds:60,demo:'floorpress',warm:true,cue:'Without weights, press arms gently upwards and lower them.'},
+{name:'Warm-up: easy leg curls',seconds:60,demo:'pronecurl',warm:true,cue:'Roll onto your front. Bend and straighten one knee at a time gently.'},
+{name:'Dead bug · creator move',seconds:40,demo:'deadbug',cue:'On your back, ribs down, reach opposite arm and leg slowly; return and switch. Keep the range small if your back arches.'},
+{name:'Glute bridges · added',seconds:40,demo:'bridge',cue:'Feet flat, squeeze glutes to lift hips; lower slowly. Avoid pushing into a back arch.'},
+{name:'Side-lying leg raises · left',seconds:40,demo:'sidelift',cue:'Lie on your right side. Lift and lower your left top leg without rolling backwards.'},
+{name:'Side-lying leg raises · right',seconds:40,demo:'sidelift',cue:'Lie on your left side. Lift and lower your right top leg without rolling backwards.'},
+{name:'Floor press · added',seconds:40,demo:'floorpress',cue:'On your back, press light equal water bottles above chest; lower elbows gently. Use empty hands to practise.'},
+{name:'Prone Y raises · creator move',seconds:40,demo:'proney',cue:'Lie face down, forehead supported if needed. Reach arms into a Y, thumbs up. Gently lift and lower without straining your neck.'},
+{name:'Prone row · added',seconds:40,demo:'pronerow',cue:'Face down, reach arms forwards, then draw elbows towards ribs. Keep neck relaxed. This is a gentle floor adaptation, not her bench row.'},
+{name:'Prone hamstring curls · added',seconds:40,demo:'pronecurl',cue:'Face down, bend one knee towards your bottom, lower slowly and alternate. Keep hips comfortably supported.'}
+];for(const m of previousLiveMoves)addLibraryEntry(m,liveFloorSource);
+const fitnesseniSource={id:'fitnesseni_band_reel',name:'Fitnesseni · resistance-band reel',category:'Creator reel · source dose not specified',sources:[{label:'Fitnesseni reel',url:'https://www.instagram.com/reel/DggYQ-IIEBy/'}]};
+const fitnesseniMoves=[
+{name:'Banded side-lying leg raise',seconds:40,mode:'timed',doseNote:'40-second app timer · source dose not specified',timingNote:'Source dose unspecified; app timer is adjustable',demo:'bandedsidelegraise',cue:'Lie on your side and lift the top leg against the loop; keep hips stacked. Reel dose not specified.'},
+{name:'Banded glute bridge',seconds:40,mode:'timed',doseNote:'40-second app timer · source dose not specified',timingNote:'Source dose unspecified; app timer is adjustable',demo:'bandedglutebridge',cue:'Lift and lower hips with a loop above the knees; gently press knees outward. Reel dose not specified.'},
+{name:'Banded quadruped kickback',seconds:40,mode:'timed',doseNote:'40-second app timer · source dose not specified',timingNote:'Source dose unspecified; app timer is adjustable',demo:'bandedquadrupedkickback',cue:'On hands and knees, extend one leg back against the band; keep pelvis steady. Reel dose not specified.'},
+{name:'Seated band-resisted knee extension · suggested interpretation',seconds:40,mode:'timed',doseNote:'40-second app timer · source setup and dose ambiguous',timingNote:'Suggested reading only; exact source setup is ambiguous',demo:'bandedseatedkneeextension',cue:'Suggested reading: straighten one knee against a band while seated. Reel setup is ambiguous; not a confirmed match.'}
+];for(const m of fitnesseniMoves)addLibraryEntry(m,fitnesseniSource);
+addLibraryEntry({name:'Seated band-resisted hip-flexor leg lift',seconds:40,mode:'timed',demo:'seatedhipflexor',cue:'Sit leaning back on your hands with a band looped around both feet. Lift one leg slightly; keep pelvis still.'},{id:'previous_builtin',name:'Existing app exercise · restored to library',category:'Built-in move',sources:[]});
+const kaylaLibraryGroups=[
+ {id:'kayla_back_reel',name:'Coach Kayla · back routine · library only',url:'https://www.instagram.com/reel/DgcQ1Zypq3j/',moves:[
+  {name:'Back extensions · Ree
