@@ -1,0 +1,148 @@
+,[98,178]],"hip":[[128,135],[135,136]],"knee":[[150,157],[160,158]],"ankle":[[174,178],[184,179]],"toe":[[190,181],[200,182]],"arch":0},{"head":[49,106],"neck":[63,116],"sh":[[78,124],[85,125]],"el":[[72,160],[94,151]],"wr":[[54,178],[98,178]],"hip":[[128,135],[135,136]],"knee":[[150,157],[160,158]],"ankle":[[174,178],[184,179]],"toe":[[190,181],[200,182]],"arch":0},{"head":[49,106],"neck":[63,116],"sh":[[78,124],[85,125]],"el":[[72,160],[84,160]],"wr":[[54,178],[66,178]],"hip":[[128,135],[135,136]],"knee":[[150,157],[160,158]],"ankle":[[174,178],[184,179]],"toe":[[190,181],[200,182]],"arch":0}];
+frameSets["reverseplank"] = [{"head":[55,93],"neck":[69,104],"sh":[[78,109],[85,109]],"el":[[67,140],[76,141]],"wr":[[61,180],[70,180]],"hip":[[119,146],[127,146]],"knee":[[159,153],[169,153]],"ankle":[[187,179],[194,179]],"toe":[[199,181],[206,181]],"arch":0},{"head":[55,93],"neck":[69,104],"sh":[[78,109],[85,109]],"el":[[67,140],[76,141]],"wr":[[61,180],[70,180]],"hip":[[119,132],[127,132]],"knee":[[159,147],[169,147]],"ankle":[[187,179],[194,179]],"toe":[[199,181],[206,181]],"arch":0},{"head":[55,93],"neck":[69,104],"sh":[[78,109],[85,109]],"el":[[67,140],[76,141]],"wr":[[61,180],[70,180]],"hip":[[119,118],[127,118]],"knee":[[159,141],[169,141]],"ankle":[[187,179],[194,179]],"toe":[[199,181],[206,181]],"arch":0},{"head":[55,93],"neck":[69,104],"sh":[[78,109],[85,109]],"el":[[67,140],[76,141]],"wr":[[61,180],[70,180]],"hip":[[119,132],[127,132]],"knee":[[159,147],[169,147]],"ankle":[[187,179],[194,179]],"toe":[[199,181],[206,181]],"arch":0},{"head":[55,93],"neck":[69,104],"sh":[[78,109],[85,109]],"el":[[67,140],[76,141]],"wr":[[61,180],[70,180]],"hip":[[119,146],[127,146]],"knee":[[159,153],[169,153]],"ankle":[[187,179],[194,179]],"toe":[[199,181],[206,181]],"arch":0}];
+frameSets["seatedhipflexor"] = [{"head":[56,78],"neck":[71,95],"sh":[[75,102],[83,105]],"el":[[62,136],[72,139]],"wr":[[47,180],[61,180]],"hip":[[119,149],[126,152]],"knee":[[157,164],[162,165]],"ankle":[[194,177],[201,180]],"toe":[[207,180],[215,183]],"arch":0},{"head":[56,78],"neck":[71,95],"sh":[[75,102],[83,105]],"el":[[62,136],[72,139]],"wr":[[47,180],[61,180]],"hip":[[119,149],[126,152]],"knee":[[151,160],[162,165]],"ankle":[[188,169],[201,180]],"toe":[[199,166],[215,183]],"arch":0},{"head":[56,78],"neck":[71,95],"sh":[[75,102],[83,105]],"el":[[62,136],[72,139]],"wr":[[47,180],[61,180]],"hip":[[119,149],[126,152]],"knee":[[157,164],[162,165]],"ankle":[[194,177],[201,180]],"toe":[[207,180],[215,183]],"arch":0}];
+
+global.SpookyDemos = Object.freeze({ render, exerciseIds: Object.freeze(Object.keys(frameSets)) });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+;
+
+/*
+ * Midnight Moves optional end-of-timer sounds.
+ *
+ * Integration (keep this file separate from the existing HTML):
+ * 1. Load this file before the app's main script, or paste its contents before
+ *    that script. It exposes window.MidnightAudio; CommonJS exports the factory
+ *    for the dependency-free Node tests.
+ * 2. In the Start click handler, call MidnightAudio.unlockFromGesture() directly
+ *    (do not await it before doing normal timer setup). Call it again directly
+ *    inside the Resume click handler. These calls must remain in the user's
+ *    click gesture so Android Chrome can allow audio playback.
+ * 3. Call timedStepEnded() ONLY in the existing deadline-expiry branch, for the
+ *    step that actually expired, when it was timed (not manual), and not when
+ *    the user pressed Next. This one short cue covers both exercise and rest
+ *    steps. On a naturally expired final timed step, call workoutFinished()
+ *    instead of timedStepEnded() so the final cue is distinct, not doubled.
+ * 4. Call workoutFinished() for other genuine completion paths only when they
+ *    are not a manual skip/leave. The current UI's Next button advances manual
+ *    and timed steps alike; do not attach audio to that click. If the last step
+ *    is manual, there is no timer reaching zero, so it should remain silent
+ *    unless the app later adds a separate, unambiguous Finish action.
+ * 5. Do not call any audio method from leave, pause, or skip handlers. This
+ *    helper never owns or changes the workout timer, visibility behavior, or
+ *    background execution policy. A suspended/blocked audio context is skipped
+ *    rather than resumed from a timer callback.
+ *
+ * If Web Audio is absent or blocked, calls safely do nothing (silent fallback).
+ * There is deliberately no remote/audio-file dependency or vibration substitute.
+ */
+(function (root, makeApi) {
+  'use strict';
+  const api = makeApi;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.MidnightAudio = api.create(root);
+})(typeof globalThis !== 'undefined' ? globalThis : this, (function () {
+  'use strict';
+
+  function create(host) {
+    host = host || {};
+    let context = null;
+    let disposed = false;
+    let resumePending = null;
+    const Context = host.AudioContext || host.webkitAudioContext;
+
+    function getContext() {
+      if (disposed || !Context) return null;
+      if (!context) {
+        try { context = new Context(); }
+        catch (_) { context = null; }
+      }
+      return context;
+    }
+
+    // Invoke synchronously from a Start/Resume user click. Never make timer
+    // setup wait for this promise; a rejection simply leaves audio unavailable.
+    function unlockFromGesture() {
+      const ctx = getContext();
+      if (!ctx) return Promise.resolve(false);
+      if (ctx.state === 'running') return Promise.resolve(true);
+      if (resumePending) return resumePending;
+      try {
+        if (typeof ctx.resume !== 'function') return Promise.resolve(false);
+        const result = ctx.resume();
+        resumePending = Promise.resolve(result).then(function () {
+          resumePending = null;
+          return !disposed && !!context && context.state === 'running';
+        }, function () {
+          resumePending = null;
+          return false;
+        });
+        return resumePending;
+      } catch (_) {
+        resumePending = null;
+        return Promise.resolve(false);
+      }
+    }
+
+    function tone(frequency, startAt, duration) {
+      const ctx = context;
+      if (!ctx || disposed || ctx.state !== 'running') return false;
+      const voices = [];
+      // A soft fundamental plus bell-like inharmonic partials creates a little
+      // glassy chime without an external audio file or a harsh square-wave beep.
+      const partials = [
+        { ratio: 1, level: 0.075 },
+        { ratio: 2.01, level: 0.027 },
+        { ratio: 3.92, level: 0.015 },
+        { ratio: 5.43, level: 0.008 }
+      ];
+      try {
+        for (const partial of partials) {
+          const oscillator = ctx.createOscillator();
+          const gain = ctx.createGain();
+          voices.push({ oscillator, gain });
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(frequency * partial.ratio, startAt);
+          gain.gain.setValueAtTime(0.0001, startAt);
+          gain.gain.linearRampToValueAtTime(partial.level, startAt + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+          oscillator.connect(gain);
+          gain.connect(ctx.destination);
+          oscillator.start(startAt);
+          oscillator.stop(startAt + duration + 0.02);
+        }
+        return true;
+      } catch (_) {
+        // Audio is optional; a device/browser audio error must not affect timing.
+        for (const voice of voices) {
+          try { if (voice.oscillator.stop) voice.oscillator.stop(); } catch (_) {}
+          try { if (voice.oscillator.disconnect) voice.oscillator.disconnect(); } catch (_) {}
+          try { if (voice.gain.disconnect) voice.gain.disconnect(); } catch (_) {}
+        }
+        return false;
+      }
+    }
+
+    function playNotes(notes) {
+      const ctx = context;
+      if (!ctx || disposed || ctx.state !== 'running') return false;
+      try {
+        // Start slightly ahead of currentTime to avoid scheduling in the past.
+        const start = Math.max(ctx.currentTime, 0) + 0.025;
+        let at = start;
+        for (const note of notes) {
+          if (!tone(note.frequency, at, note.duration)) return false;
+          at += note.duration + note.gap;
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    return Object.freeze({
+      // True means Web Audio exists; it may still be blocked until a gesture.
+      get supported() { return !!Context && !disposed; },
+      get ready() { return !!context && !disposed && context.state === 'running'; },
+      unlockFromGestu
