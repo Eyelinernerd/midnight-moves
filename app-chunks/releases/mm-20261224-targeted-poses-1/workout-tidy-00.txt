@@ -1,0 +1,81 @@
+
+/* SpookyDemos — self-contained, dependency-free animated exercise SVGs.
+ * API: window.SpookyDemos.render(container, exerciseId) -> cleanup function
+ */
+(function (global) {
+  'use strict';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const instances = new WeakMap();
+  const titles = {
+    deadbug: ['Dead bug', 'Reach slowly while keeping your spine on the floor and ribs down.'],
+    birddog: ['Bird dog', 'On all fours, reach opposite arm and leg without tipping or arching.'],
+    birddogleft: ['Bird dog · left', 'Reach your right arm and left leg without tipping or arching.'],
+    birddogright: ['Bird dog · right', 'Reach your left arm and right leg without tipping or arching.'],
+    hyperextension: ['Prone back extension', 'Lift your chest gently to a long, neutral line; do not crank your lower back.'],
+    bottomleglift: ['Bottom leg lift', 'Lie on your side and lift the lower leg with control; keep your torso steady.'],
+    backbowpulls: ['Back bow pulls', 'Lie face down and draw your elbows gently back, then reach forward again.'],
+    clamshell: ['Pilates clamshell', 'Keep your feet together and open the top knee without rolling your pelvis.'],
+    flutterkicks: ['Flutter kicks', 'Alternate small leg lifts while keeping your ribs and lower back steady.'],
+    proney: ['Prone Y raise', 'Lie face down. Raise straight arms in a Y, then lower.'],
+    sidelift: ['Side-lying leg raise', 'Lie on your side and lift and lower your top leg.'],
+    floorpress: ['Lying floor press', 'Press light weights above your chest, then lower elbows gently.'],
+    pronecurl: ['Prone hamstring curl', 'Lie face down, bend one knee to bring your heel toward your buttock, then lower with control. Keep your hips and thighs relaxed against the floor.'],
+    pronerow: ['Prone row', 'Lie face down. Pull elbows towards your ribs, then reach forwards.'],
+    kneerock: ['Knee rocks', 'Lie on your back and gently rock your knees side to side.'],
+    squat: ['Ghost squat', 'Sit your hips back, then stand tall.'],
+    march: ['Midnight march', 'Lift one knee at a time, alternating sides.'],
+    wallpushup: ['Wall push-up', 'Bend your elbows toward the wall, then press away.'],
+    bridge: ['Moonlit bridge', 'Lift your hips, then lower them with control.'],
+    lunge: ['Haunted lunge', 'Step into a lunge, then return to standing.'],
+    reach: ['Reach for the moon', 'Reach both arms overhead, then lower them.'],
+    sidebend: ['Crescent side bend', 'Lean gently to each side and return to centre.'],
+    catcow: ['Cat-cow', 'Gently alternate between rounding and arching your back.'],
+    childpose: ['Resting child pose', 'Reach forward, then ease back toward your heels.'],
+    calfraise: ['Phantom calf raise', 'Rise onto your toes, then lower your heels.'],
+    mirrordrill: ['Mirror drill', 'Shuffle side to side, matching an imaginary partner.'],
+    singleleghold: ['Single-leg hold', 'Balance on one leg; keep your hips level.'],
+    slidercurl: ['Slider hamstring curl', 'Bridge your hips and slide your heels in, then out.'],
+    singlerdl: ['Single-leg Romanian deadlift', 'Hinge at the hips, then stand tall on one leg.'],
+    pulldown: ['Cable lat pulldown', 'Pull the overhead bar to your upper chest, then release.'],
+    cablerow: ['Seated cable row', 'Pull the handle toward your waist, then reach forward.'],
+    pushup: ['Push-up', 'Lower your chest with elbows bent, then press up.'],
+    shoulderpress: ['Shoulder press', 'Press both hands overhead, then lower to your shoulders.'],
+    lateralraise: ['Lateral raise', 'Lift your arms out to shoulder height, then lower.'],
+    forearmkneelifts: ['Forearm knee lifts', 'Lean on your forearms and alternate your knees.'],
+    heeltaps: ['Heel taps', 'Lie on your back and lower one heel at a time.'],
+    bridgehold: ['Glute bridge hold', 'Lift your hips and hold, keeping both feet grounded.'],
+    bridgemarches: ['Bridge marches', 'Hold your hips up; alternately lift and lower each foot.'],
+    straddlev: ['Straddle roll-up to V', 'From lying, roll up to a comfortable wide-leg V/straddle, then lower.'],
+    supinearmleg: ['Supine alternating leg extension', 'Lie on your back and alternate a leg extension with the arm movement shown.'],
+    kneelsideextend: ['Kneeling side-support leg extension', 'From supported kneeling on your side, extend the upper leg and return.'],
+    boxalternategleg: ['Shoulders-on-box alternating leg lift', 'With shoulders supported on a stable box, alternate a controlled leg lift.'],
+    weighteddeadbug: ['Weighted dead bug', 'Lie on your back holding one light dumbbell securely above your chest; alternate a slow leg extension while keeping your trunk steady.'],
+    dumbbellpullover: ['Lying dumbbell pullover', 'Lie on your back and move a securely held light dumbbell in a comfortable arc from above your chest toward overhead, then return.'],
+    cobrastretch: ['Cobra stretch', 'Lie face down and gently press your chest up with your hands, keeping the lift easy and the hips grounded.'],
+    donkeysidekick: ['Donkey kick to side-knee raise', 'On hands and knees, lift one bent leg behind you, then bring the knee out to the side and return.'],
+    bridgeheellift: ['Hip bridge heel lifts', 'Lift into a comfortable bridge and raise then lower your heels with control.'],
+    frogleglift: ['Frog leg lifts', 'Lie face down with knees bent and gently lift the thighs a little, then lower with control.'],
+    reclinedhero: ['Supported reclined hero', 'From kneeling, lean back only a little with your hands supporting you; stop well before knee discomfort.'],
+    modifiedplank: ['Modified plank up-and-down', 'With knees down, move from forearms to hands and back, keeping your trunk steady.'],
+    reverseplank: ['Reverse plank · bent-knee variation', 'Place your hands behind you and plant your feet. Press through both to lift your hips into a comfortable line, then lower with control.'],
+    seatedhipflexor: ['Seated band-resisted hip-flexor leg lift', 'Sit leaning back on your hands with a resistance band looped around both feet. Lift one leg forward a small distance and lower slowly, keeping your pelvis still.'],
+    bandedsidelegraise: ['Banded side-lying leg raise', 'Lie on your side and lift the upper leg against a loop band above the knees; keep your hips stacked.'],
+    bandedglutebridge: ['Banded glute bridge', 'Lift and lower the hips while gently pressing the knees outward against a loop band.'],
+    bandedquadrupedkickback: ['Banded quadruped kickback', 'From hands and knees, extend one leg back against band resistance without arching your back.'],
+    bandedseatedkneeextension: ['Seated band-resisted knee extension · suggested interpretation', 'Straighten one knee against a loop band while seated. The reel’s exact setup is ambiguous; this is a suggested reading, not a confirmed match.']
+  };
+
+  // Compact pose constructor: head, neck, shoulders, elbows, wrists, hips,
+  // knees, ankles, toes, and a small curve offset for the torso.
+  const pose = (head, neck, sh, el, wr, hip, knee, ankle, toe, arch) => ({
+    head, neck, sh, el, wr, hip, knee, ankle, toe, arch: arch || 0
+  });
+  const stand = pose([120, 43], [120, 62], [[109, 74], [131, 74]], [[98, 91], [142, 91]], [[94, 111], [146, 111]], [[113, 127], [127, 127]], [[109, 154], [131, 154]], [[108, 181], [132, 181]], [[96, 184], [144, 184]], 0);
+  const frameSets = {
+    deadbug: [
+      // Supine rest with both knees bent; alternate a slow, opposite arm/leg reach.
+      pose([55,168],[69,170],[[78,171],[85,171]],[[78,146],[85,146]],[[78,121],[85,121]],[[119,173],[127,173]],[[140,143],[146,143]],[[164,138],[171,138]],[[174,140],[181,140]],0),
+      // Left arm reaches overhead as the opposite leg lengthens low; trunk stays still.
+      pose([55,168],[69,170],[[78,171],[85,171]],[[58,167],[85,146]],[[36,163],[85,121]],[[119,173],[127,173]],[[140,143],[153,166]],[[164,138],[181,168]],[[174,140],[191,170]],0),
+      pose([55,168],[69,170],[[78,171],[85,171]],[[78
