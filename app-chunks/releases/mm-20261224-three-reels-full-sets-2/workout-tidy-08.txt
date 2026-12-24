@@ -1,0 +1,73 @@
+(el('path',{d:'M19 188H221',stroke:'#766286','stroke-width':1.8,'stroke-linecap':'round'}),el('path',{d:'M20 189H220V214H20Z',fill:`url(#${uid}-floor)`})); svg.append(env);
+
+  const figure=el('g',{'stroke-linecap':'round','stroke-linejoin':'round'}), limbs=[];
+  for(let side=0;side<2;side++) for(const [a,b,type] of [['sh','el','arm'],['el','wr','arm'],['hip','knee','leg'],['knee','ankle','leg'],['ankle','toe','foot']]){
+    const w=type==='leg'?13:type==='foot'?7:10.5;
+    const edge=el('path',{fill:'none',stroke:'#533a5b','stroke-width':w+4,opacity:'.95'}), body=el('path',{fill:'none',stroke:type==='leg'?'#dda0d2':'#d4a0dd','stroke-width':w}), hi=el('path',{fill:'none',stroke:'#ffe1f3','stroke-width':Math.max(1.5,w*.17),opacity:'.65'});
+    figure.append(edge,body,hi); limbs.push({edge,body,hi,a,b,side});
+  }
+  const torsoEdge=el('path',{fill:'none',stroke:'#533a5b','stroke-width':29}), torso=el('path',{fill:'none',stroke:'#e4a8d7','stroke-width':23}), spine=el('path',{fill:'none',stroke:'#ffe2f3','stroke-width':2.2,opacity:'.8'}), neck=el('path',{fill:'none',stroke:'#dca5d9','stroke-width':8}), pelvis=el('path',{fill:'none',stroke:'#9f6f9e','stroke-width':8});
+  figure.append(torsoEdge,torso,spine,neck,pelvis);
+  const backViewBun=id==='kneelingbandpullapart'?el('ellipse',{rx:4.3,ry:3.5,fill:'#70476f',stroke:'#f5cce8','stroke-width':1}):null;
+  const head=el('ellipse',{rx:10.2,ry:11.4,fill:'#edbce2',stroke:'#fff0fb','stroke-width':1.8}), face=el('g',{fill:'none',stroke:'#53324f','stroke-width':1.5,'stroke-linecap':'round'}); if(id==='kneelingbandpullapart')face.setAttribute('display','none');
+  face.append(el('path'),el('path'),el('path')); figure.append(head,face); if(backViewBun)figure.append(backViewBun);
+  const joints=[];
+  for(const key of ['sh','el','wr','hip','knee','ankle']) for(let side=0;side<2;side++){
+    const outer=el('circle',{r:key==='hip'?5:4,fill:'#8f5f91',stroke:'#f5cce8','stroke-width':1.4}), inner=el('circle',{r:2,fill:'#ffdef1'}); figure.append(outer,inner); joints.push({outer,inner,key,side});
+  }
+  const palms=[];
+  for(let side=0;side<2;side++){const g=el('g',{fill:'none',stroke:'#f2c7e6','stroke-width':1.6,'stroke-linecap':'round'});g.append(el('ellipse',{cx:2,rx:4,ry:2.7,fill:'#eab6dc',stroke:'#ffe0f2'}),el('path'));figure.append(g);palms.push(g);}
+  const marks=el('g',{'aria-hidden':'true'}), markNodes=[];
+  for(let i=0;i<8;i++){const m=el('g',{opacity:'0','pointer-events':'none'});m.append(el('ellipse',{rx:7,ry:2.2,fill:'#d6a7ee',opacity:'.36'}),el('circle',{r:3.5,fill:'none',stroke:'#f7d6ff','stroke-width':1.1}),el('circle',{r:1,fill:'#fff1ff'}));marks.append(m);markNodes.push(m);}
+  svg.append(marks,figure);
+
+
+  const dumbbells=[];
+  if(['floorpress','weighteddeadbug','dumbbellpullover','shoulderpress','lateralraise'].includes(id)){
+    for(let i=0;i<(['floorpress','shoulderpress','lateralraise'].includes(id)?2:1);i++){
+      const g=el('g',{'aria-hidden':'true',fill:'#d8c6e5',stroke:'#fff0ff','stroke-width':1.4,'stroke-linecap':'round'});
+      g.append(el('path',{d:'M-8 0H8',stroke:'#fff0ff','stroke-width':2.5}),el('rect',{x:-13,y:-4,width:4,height:8,rx:1}),el('rect',{x:9,y:-4,width:4,height:8,rx:1}));svg.append(g);dumbbells.push(g);
+    }
+  }
+  const handBandIds=['seatedbandoverhead','kneelingbandpullapart','kneelingbandalternatereach','kneelingbandsidelean'];
+  const band=['seatedhipflexor',...handBandIds].includes(id)?el('path',{fill:'none',stroke:handBandIds.includes(id)?'#63c5f3':'#d6a8ff','stroke-width':handBandIds.includes(id)?5:4,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':handBandIds.includes(id)?'none':'3 2'}):null;
+  // Keep one continuous band above the figure so the upper-back segment remains visible.
+  if(band)svg.append(band);
+  const bandOverlay=['bandedsidelegraise','bandedglutebridge','bandedquadrupedkickback','bandedseatedkneeextension'].includes(id)?el('g',{'aria-hidden':'true',fill:'none',stroke:'#d4a7ff','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'4 2'}):null;
+  if(bandOverlay){bandOverlay.append(el('path'),el('path'));svg.append(bandOverlay);}
+  const support=['reverseplank','seatedhipflexor','reclinedhero','bandedquadrupedkickback','bandedseatedkneeextension'].includes(id)?el('g',{'aria-hidden':'true',fill:'none',stroke:'#f2d6eb','stroke-width':2.1,'stroke-linecap':'round','stroke-linejoin':'round'}):null;
+  if(support){support.append(el('path'),el('path'));svg.append(support);}
+  const reelQuadruped=['quadrupedbentkickback','quadrupedstraightkickback','quadrupedkneedrive','quadrupedsidepulse'].includes(id);
+  const ankleCuffs=reelQuadruped?[0,1].map(()=>{const g=el('g',{'aria-hidden':'true'});g.append(el('rect',{x:-5,y:-3,width:10,height:6,rx:2,fill:'#33303a',stroke:'#d5ccd8','stroke-width':1.2}));svg.append(g);return g;}):[];
+  const thighBand=reelQuadruped?[0,1].map(()=>{const p=el('path',{fill:'none',stroke:'#cf4d91','stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'});svg.append(p);return p;}):[];
+  const caption=el('text',{x:120,y:195,fill:'#e8d8f0','font-size':6.7,'font-family':'system-ui, sans-serif','text-anchor':'middle'}), lines=[''];
+  for(const word of String(cue).split(/\s+/)){let n=lines.length-1;if((lines[n]+' '+word).trim().length>34&&lines.length<4)lines.push(word);else lines[n]=(lines[n]+' '+word).trim();}
+  lines.slice(0,4).forEach((line,i)=>{const t=el('tspan',{x:120,dy:i?7:0});t.textContent=line;caption.append(t);});svg.append(caption);
+  while(container.firstChild)container.removeChild(container.firstChild);
+  container.appendChild(svg);
+
+  const center=pair=>[(pair[0][0]+pair[1][0])/2,(pair[0][1]+pair[1][1])/2];
+  function draw(p){
+    const [sx,sy]=center(p.sh),[hx,hy]=center(p.hip),mx=(sx+hx)/2,my=(sy+hy)/2+(Number(p.arch)||0),d=`M${sx} ${sy} Q${mx} ${my} ${hx} ${hy}`;
+    torsoEdge.setAttribute('d',d);torso.setAttribute('d',d);spine.setAttribute('d',`M${sx} ${sy} Q${mx} ${my-1} ${hx} ${hy}`);
+    neck.setAttribute('d',`M${p.head[0]} ${p.head[1]+8} L${p.neck[0]} ${p.neck[1]} L${sx} ${sy}`);pelvis.setAttribute('d',linePath(p.hip[0],p.hip[1]));
+    limbs.forEach(({edge,body,hi,a,b,side})=>{const q=p[a][side],r=p[b][side],path=linePath(q,r);edge.setAttribute('d',path);body.setAttribute('d',path);hi.setAttribute('d',`M${q[0]-.8} ${q[1]-.8} L${r[0]-.8} ${r[1]-.8}`);});
+    head.setAttribute('cx',p.head[0]);head.setAttribute('cy',p.head[1]);if(backViewBun){backViewBun.setAttribute('cx',p.head[0]);backViewBun.setAttribute('cy',p.head[1]-11.5);}
+    const fx=p.head[0]+(sx>=p.head[0]?2.4:-5.4);
+    face.children[0].setAttribute('d',`M${fx} ${p.head[1]-2.4}q1.2 -1.3 2.4 0`);face.children[1].setAttribute('d',`M${fx+3.1} ${p.head[1]-2.4}q1.2 -1.3 2.4 0`);face.children[2].setAttribute('d',`M${fx+1} ${p.head[1]+2.5}q2 1.6 4 0`);
+    joints.forEach(({outer,inner,key,side})=>{const [x,y]=p[key][side];outer.setAttribute('cx',x);outer.setAttribute('cy',y);inner.setAttribute('cx',x);inner.setAttribute('cy',y);});
+    palms.forEach((g,side)=>{const [x,y]=p.wr[side],[ex,ey]=p.el[side],a=Math.atan2(y-ey,x-ex)*180/Math.PI;g.setAttribute('transform',`translate(${x} ${y}) rotate(${a})`);g.children[1].setAttribute('d','M4 0l3 -2m-3 2l3 0m-3 0l2 2');});
+    ankleCuffs.forEach((g,i)=>{const [x,y]=p.ankle[i],[kx,ky]=p.knee[i],a=Math.atan2(y-ky,x-kx)*180/Math.PI;g.setAttribute('transform',`translate(${x} ${y}) rotate(${a})`);});
+    thighBand.forEach((node,i)=>{const h=p.hip[i],k=p.knee[i],dx=k[0]-h[0],dy=k[1]-h[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,x=h[0]+dx*.58,y=h[1]+dy*.58;node.setAttribute('d',`M${x-nx*5} ${y-ny*5} Q${x} ${y-ny*8} ${x+nx*5} ${y+ny*5} Q${x} ${y+ny*8} ${x-nx*5} ${y-ny*5}`);});
+    if(cable&&handle){const [x,y]=center(p.wr),anchor=id==='pulldown'?[177,43]:[193,128];cable.setAttribute('d',linePath(anchor,[x,y]));handle.setAttribute('d',linePath(p.wr[0],p.wr[1]));}
+    if(band){if(handBandIds.includes(id)){const [a,b]=p.wr,mid=(a[0]+b[0])/2;if(id==='kneelingbandpullapart'){const [el0,el1]=p.el,[sh0,sh1]=p.sh;band.setAttribute('d',`M${a[0]} ${a[1]} L${el0[0]} ${el0[1]} L${sh0[0]} ${sh0[1]} Q${mid} ${Math.min(sh0[1],sh1[1])-10} ${sh1[0]} ${sh1[1]} L${el1[0]} ${el1[1]} L${b[0]} ${b[1]}`);}else{band.setAttribute('d',`M${a[0]} ${a[1]} Q${mid} ${Math.min(a[1],b[1])-5} ${b[0]} ${b[1]}`);}}else{const [a0,a1]=p.ankle,[t0,t1]=p.toe;band.setAttribute('d',`M${a0[0]} ${a0[1]} Q${a0[0]+4} ${a0[1]+5} ${t0[0]} ${t0[1]} Q${(t0[0]+t1[0])/2} ${(t0[1]+t1[1])/2+5} ${t1[0]} ${t1[1]} Q${t1[0]-4} ${t1[1]-5} ${a1[0]} ${a1[1]} Q${(a0[0]+a1[0])/2} ${(a0[1]+a1[1])/2-6} ${a0[0]} ${a0[1]}`);}}
+    if(bandOverlay){
+      const paths=[...bandOverlay.children];
+      const loopAt=(a,b,t)=>{const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,tx=dx/len,ty=dy/len;return `M${x-tx*3} ${y-ty*3} C${x-tx*3+nx*5} ${y-ty*3+ny*5} ${x+tx*3+nx*5} ${y+ty*3+ny*5} ${x+tx*3} ${y+ty*3} C${x+tx*3-nx*5} ${y+ty*3-ny*5} ${x-tx*3-nx*5} ${y-ty*3-ny*5} ${x-tx*3} ${y-ty*3}`};
+      if(id==='bandedsidelegraise'||id==='bandedglutebridge')p.hip.forEach((hip,i)=>paths[i].setAttribute('d',loopAt(hip,p.knee[i],id==='bandedglutebridge'?.72:.55)));
+      else{const a=p.ankle[0],b=p.ankle[1],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];paths[0].setAttribute('d',`M${a[0]} ${a[1]} Q${mid[0]} ${mid[1]-8} ${b[0]} ${b[1]}`);paths[1].setAttribute('d',loopAt(b,p.toe[1],.22));}
+    }
+    if(support)p.wr.forEach(([x,y],i)=>support.children[i].setAttribute('d',`M${x} ${y} l-5 1 m1 -1 l-3 -3 m4 3 l-2 -4 m5 4 l0 -4`));
+    dumbbells.forEach((g,i)=>{let x,y,a;if(['floorpress','shoulderpress','lateralraise'].includes(id)){[x,y]=p.wr[i];a=Math.atan2(y-p.el[i][1],x-p.el[i][0])*180/Math.PI+90;}else{[x,y]=center(p.wr);a=Math.atan2(p.wr[1][1]-p.wr[0][1],p.wr[1][0]-p.wr[0][0])*180/Math.PI;}g.setAttribute('transform',`translate(${x} ${y}) rotate(${a})`);});
+    const anchors=[];for(const k of ['wr','knee','ankle','toe'])for(const pt of p[k])if(pt[1]>=174)anchors.push(pt);
+    markNodes.forEach((node,i)=>{const pt=anchors[i];node.setAttribute('opacity',pt?'.94':'0');if(pt)node.setAttribute('transform',`tr
