@@ -1,0 +1,92 @@
+*2+nx*4} ${y+ty*2+ny*4} ${x+tx*2-nx*4} ${y+ty*2-ny*4}`});
+ thighBand.setAttribute('d',loops.join(' '));
+}
+if (resistanceBand) {
+const [a0,a1] = p.ankle, [t0,t1] = p.toe;
+resistanceBand.setAttribute('d', `M${a0[0]} ${a0[1]} Q${a0[0]+4} ${a0[1]+6} ${t0[0]} ${t0[1]} Q${(t0[0]+t1[0])/2} ${(t0[1]+t1[1])/2+5} ${t1[0]} ${t1[1]} Q${t1[0]-4} ${t1[1]-6} ${a1[0]} ${a1[1]} Q${(a0[0]+a1[0])/2} ${(a0[1]+a1[1])/2-6} ${a0[0]} ${a0[1]}`);
+}
+if (contactHands) {
+p.wr.forEach(([x,y],i) => {
+const fingerSpread = i === 0 ? -1 : 1;
+contactHands.children[i].setAttribute('d', `M${x} ${y} l-5 1 m1 -1 l-3 -3 m4 3 l-2 -4 m5 4 l0 -4`);
+contactHands.children[i].setAttribute('transform', `translate(0 ${fingerSpread * 2})`);
+});
+}
+if (bandOverlay) {
+ const paths=[...bandOverlay.children];
+ const loopAt=(a,b,t)=>{const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,tx=dx/len,ty=dy/len;return `M${x-tx*3} ${y-ty*3} C${x-tx*3+nx*5} ${y-ty*3+ny*5} ${x+tx*3+nx*5} ${y+ty*3+ny*5} ${x+tx*3} ${y+ty*3} C${x+tx*3-nx*5} ${y+ty*3-ny*5} ${x-tx*3-nx*5} ${y-ty*3-ny*5} ${x-tx*3} ${y-ty*3}`};
+ if(id==='bandedsidelegraise'||id==='bandedglutebridge') p.hip.forEach((hip,i)=>paths[i].setAttribute('d',loopAt(hip,p.knee[i],id==='bandedglutebridge'?.72:.55)));
+ else {const a=p.ankle[0],b=p.ankle[1],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];paths[0].setAttribute('d',`M${a[0]} ${a[1]} Q${mid[0]} ${mid[1]-8} ${b[0]} ${b[1]}`);paths[1].setAttribute('d',loopAt(b,p.toe[1],.22));}
+}
+head.setAttribute('cx',p.head[0]); head.setAttribute('cy',p.head[1]);
+      // Tiny face mark, deliberately abstract and non-gory.
+      face.setAttribute('d', `M${p.head[0]-4} ${p.head[1]+2}q2 2 4 0m2 0q2 2 4 0`);
+      joints.forEach(({node,key,i}) => { node.setAttribute('cx',p[key][i][0]); node.setAttribute('cy',p[key][i][1]); });
+    }
+
+    const frames = frameSets[id];
+    let raf = 0, stopped = false, startAt = 0, paused = false, pausedAt = 0;
+    const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)');
+    const segmentMs = id === 'catcow' || id === 'childpose' ? 1900 : 1350;
+    function tick(now) {
+      if (stopped || paused) return;
+      if (reduced && reduced.matches) { draw(frames[Math.floor(frames.length/2)]); raf = 0; return; }
+      if (!startAt) startAt = now;
+      const total = segmentMs * frames.length;
+      const t = ((now - startAt) % total) / segmentMs;
+      const index = Math.floor(t), local = t - index;
+      const eased = (1 - Math.cos(Math.PI * local)) / 2;
+      draw(interpolate(frames[index], frames[(index+1)%frames.length], eased));
+      raf = global.requestAnimationFrame(tick);
+    }
+    draw(reduced && reduced.matches ? frames[Math.floor(frames.length/2)] : frames[0]);
+    if (!(reduced && reduced.matches)) raf = global.requestAnimationFrame(tick);
+    const cleanup = () => { stopped = true; if (raf) global.cancelAnimationFrame(raf); if (instances.get(container) === cleanup) instances.delete(container); };
+    cleanup.pause = () => { if (stopped || paused) return; paused = true; pausedAt = global.performance.now(); if (raf) global.cancelAnimationFrame(raf); raf = 0; };
+    cleanup.resume = () => { if (stopped || !paused) return; paused = false; if (startAt) startAt += global.performance.now() - pausedAt; if (!(reduced && reduced.matches)) raf = global.requestAnimationFrame(tick); };
+    instances.set(container, cleanup);
+    return cleanup;
+  }
+
+  // Merged renderer: rich animation draft + preserved cable/band equipment.
+// Targeted lateral-raise correction: progressive out-to-the-side arm path.
+frameSets.lateralraise = [
+pose([120,43],[120,62],[[109,74],[131,74]],[[98,91],[142,91]],[[94,111],[146,111]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0),
+pose([120,43],[120,62],[[109,74],[131,74]],[[93,79],[147,79]],[[78,80],[162,80]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0),
+pose([120,43],[120,62],[[109,74],[131,74]],[[92,76],[148,76]],[[77,77],[163,77]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0),
+pose([120,43],[120,62],[[109,74],[131,74]],[[93,79],[147,79]],[[78,80],[162,80]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0),
+pose([120,43],[120,62],[[109,74],[131,74]],[[98,91],[142,91]],[[94,111],[146,111]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0)
+];
+
+function render(container, exerciseId) {
+  if (!container || typeof container.appendChild !== 'function') throw new TypeError('render requires a DOM container');
+  const id = String(exerciseId || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (!frameSets[id]) throw new RangeError(`Unknown exerciseId: ${exerciseId}`);
+  const previous = instances.get(container);
+  if (previous) previous();
+  const frames = frameSets[id], [title, cue] = titles[id];
+  const uid = `sd-${id}-${Math.random().toString(36).slice(2,10)}`;
+  const svg = el('svg', { viewBox:'0 0 240 220', role:'img', 'aria-labelledby':`${uid}-title ${uid}-desc`, class:'spooky-demo', focusable:'false', preserveAspectRatio:'xMidYMid meet' });
+  Object.assign(svg.style, { display:'block', width:'100%', height:'auto', maxWidth:'440px', marginInline:'auto' });
+  const titleNode=el('title',{id:`${uid}-title`}); titleNode.textContent=title;
+  const desc=el('desc',{id:`${uid}-desc`}); desc.textContent=`${cue} Simplified animated line illustration; follow the written cue and use a comfortable range.`;
+  svg.append(titleNode,desc);
+  const defs=el('defs'), bg=el('linearGradient',{id:`${uid}-bg`,x1:'0',y1:'0',x2:'1',y2:'1'});
+  bg.append(el('stop',{offset:'0','stop-color':'#261936'}),el('stop',{offset:'1','stop-color':'#10121f'}));
+  const shade=el('linearGradient',{id:`${uid}-floor`,x1:'0',y1:'0',x2:'0',y2:'1'});
+  shade.append(el('stop',{offset:'0','stop-color':'#8e6fa7','stop-opacity':'.2'}),el('stop',{offset:'1','stop-color':'#8e6fa7','stop-opacity':'0'}));
+  defs.append(bg,shade); svg.append(defs);
+  svg.append(el('rect',{x:1,y:1,width:238,height:218,rx:18,fill:`url(#${uid}-bg)`,stroke:'#725c87','stroke-width':1.4}));
+  const decor=el('g',{'aria-hidden':'true'});
+  decor.append(el('circle',{cx:207,cy:42,r:18,fill:'#cab8ea',opacity:'.1'}),el('path',{d:'M209 27a16 16 0 1 0 14 24 15 15 0 0 1-14-24',fill:'#e3d5ff',opacity:'.72'}));
+  [[25,48],[45,35],[185,77],[216,91],[32,105],[211,130]].forEach(([x,y],i)=>decor.append(el('circle',{cx:x,cy:y,r:i%2?1.1:1.5,fill:'#c8a5f2',opacity:'.65'})));
+  svg.append(decor);
+  const heading=el('text',{x:13,y:19,fill:'#f5edff','font-size':9.2,'font-family':'system-ui, sans-serif','font-weight':700}); heading.textContent=title; svg.append(heading);
+  const env=el('g',{'aria-hidden':'true'});
+  const mats=new Set(['balletsidelegraise','singlelegbridgealternating','balletsideextension','quadrupedbentkickback','quadrupedstraightkickback','quadrupedkneedrive','quadrupedsidepulse','bandedsidelegraise','bandedglutebridge','bandedquadrupedkickback','bandedseatedkneeextension','deadbug','hyperextension','bottomleglift','backbowpulls','clamshell','flutterkicks','proney','sidelift','floorpress','pronecurl','pronerow','kneerock','bridge','catcow','childpose','slidercurl','forearmkneelifts','heeltaps','bridgehold','bridgemarches','supinearmleg','kneelsideextend','weighteddeadbug','dumbbellpullover','cobrastretch','donkeysidekick','bridgeheellift','frogleglift','modifiedplank','reverseplank','seatedhipflexor','seatedbandoverhead','kneelingbandpullapart','kneelingbandalternatereach']);
+  if(mats.has(id)) env.append(el('rect',{x:28,y:178,width:184,height:10,rx:5,fill:'#30243d',stroke:'#9b82ad','stroke-width':1.1}),el('path',{d:'M36 181H204',stroke:'#d5c0e2','stroke-width':.8,opacity:'.45'}));
+  if(id==='wallpushup') env.append(el('path',{d:'M43 57V187M48 61V185M40 187H61',fill:'none',stroke:'#a58eaf','stroke-width':3.5,'stroke-linecap':'round'}));
+  if(id==='boxalternategleg') env.append(el('rect',{x:39,y:151,width:72,height:32,rx:4,fill:'#34263f',stroke:'#bd9dcc','stroke-width':2}),el('path',{d:'M43 154H107M48 183V187M102 183V187',stroke:'#dfc9e7','stroke-width':2}));
+  let cable=null,handle=null;
+  if(id==='pulldown'){
+    env.append(el('path'
