@@ -1,0 +1,110 @@
+: easy leg curls',seconds:60,demo:'pronecurl',warm:true,cue:'Roll onto your front. Bend and straighten one knee at a time gently.'},
+{name:'Dead bug · creator move',seconds:40,demo:'deadbug',cue:'On your back, ribs down, reach opposite arm and leg slowly; return and switch. Keep the range small if your back arches.'},
+{name:'Glute bridges · added',seconds:40,demo:'bridge',cue:'Feet flat, squeeze glutes to lift hips; lower slowly. Avoid pushing into a back arch.'},
+{name:'Side-lying leg raises · left',seconds:40,demo:'sidelift',cue:'Lie on your right side. Lift and lower your left top leg without rolling backwards.'},
+{name:'Side-lying leg raises · right',seconds:40,demo:'sidelift',cue:'Lie on your left side. Lift and lower your right top leg without rolling backwards.'},
+{name:'Floor press · added',seconds:40,demo:'floorpress',cue:'On your back, press light equal water bottles above chest; lower elbows gently. Use empty hands to practise.'},
+{name:'Prone Y raises · creator move',seconds:40,demo:'proney',cue:'Lie face down, forehead supported if needed. Reach arms into a Y, thumbs up. Gently lift and lower without straining your neck.'},
+{name:'Prone row · added',seconds:40,demo:'pronerow',cue:'Face down, reach arms forwards, then draw elbows towards ribs. Keep neck relaxed. This is a gentle floor adaptation, not her bench row.'},
+{name:'Prone hamstring curls · added',seconds:40,demo:'pronecurl',cue:'Face down, bend one knee towards your bottom, lower slowly and alternate. Keep hips comfortably supported.'}
+];for(const m of previousLiveMoves)addLibraryEntry(m,liveFloorSource);
+const fitnesseniSource={id:'fitnesseni_band_reel',name:'Fitnesseni · resistance-band reel',category:'Creator reel · source dose not specified',sources:[{label:'Fitnesseni reel',url:'https://www.instagram.com/reel/DggYQ-IIEBy/'}]};
+const fitnesseniMoves=[
+{name:'Banded side-lying leg raise',seconds:40,mode:'timed',doseNote:'40-second app timer · source dose not specified',timingNote:'Source dose unspecified; app timer is adjustable',demo:'bandedsidelegraise',cue:'Lie on your side and lift the top leg against the loop; keep hips stacked. Reel dose not specified.'},
+{name:'Banded glute bridge',seconds:40,mode:'timed',doseNote:'40-second app timer · source dose not specified',timingNote:'Source dose unspecified; app timer is adjustable',demo:'bandedglutebridge',cue:'Lift and lower hips with a loop above the knees; gently press knees outward. Reel dose not specified.'},
+{name:'Banded quadruped kickback',seconds:40,mode:'timed',doseNote:'40-second app timer · source dose not specified',timingNote:'Source dose unspecified; app timer is adjustable',demo:'bandedquadrupedkickback',cue:'On hands and knees, extend one leg back against the band; keep pelvis steady. Reel dose not specified.'},
+{name:'Seated band-resisted knee extension · suggested interpretation',seconds:40,mode:'timed',doseNote:'40-second app timer · source setup and dose ambiguous',timingNote:'Suggested reading only; exact source setup is ambiguous',demo:'bandedseatedkneeextension',cue:'Suggested reading: straighten one knee against a band while seated. Reel setup is ambiguous; not a confirmed match.'}
+];for(const m of fitnesseniMoves)addLibraryEntry(m,fitnesseniSource);
+addLibraryEntry({name:'Seated band-resisted hip-flexor leg lift',seconds:40,mode:'timed',demo:'seatedhipflexor',cue:'Sit leaning back on your hands with a band looped around both feet. Lift one leg slightly; keep pelvis still.'},{id:'previous_builtin',name:'Existing app exercise · restored to library',category:'Built-in move',sources:[]});
+/*
+ * Standalone, additive Midnight Moves SVG demos for the remaining equipment moves.
+ * Hook this script after the existing SpookyDemos API is created and before the
+ * app builds its exercise library. It replaces only the API wrapper, preserving
+ * every existing renderer and exercise ID. No app/shared files are edited here.
+ */
+(function (global) {
+  'use strict';
+  const prior = global.SpookyDemos;
+  if (!prior || typeof prior.render !== 'function' || !Array.isArray(prior.exerciseIds)) {
+    throw new Error('Load the Midnight Moves SpookyDemos bundle before this extension.');
+  }
+  const NS = 'http://www.w3.org/2000/svg';
+  const specs = {
+    facepullreelone: {
+      title: 'Face pulls · Reel 1',
+      cue: 'Stand facing a cable set around face height. Pull the attachment toward your face with elbows comfortably out, then straighten your arms slowly. Keep your ribs steady; use a light controllable load.',
+      tag: 'FACE-HEIGHT CABLE · PULL + RETURN',
+      gear: 'facepull',
+      frames: [
+        { arms: [[[106,79],[80,75]], [[108,99],[82,96]]] },
+        { arms: [[[113,72],[128,68]], [[113,100],[128,82]]] },
+        { arms: [[[113,72],[128,68]], [[113,100],[128,82]]] },
+        { arms: [[[106,79],[80,75]], [[108,99],[82,96]]] }
+      ]
+    },
+    pallofpressreelthree: {
+      title: 'Pallof press · Reel 3',
+      cue: 'Stand side-on to a chest-height band or cable anchor. Hold both hands at your chest, press them straight forward, resist being turned toward the anchor, pause briefly, then return. Keep your feet planted and trunk steady.',
+      tag: 'CHEST-HEIGHT BAND/CABLE · PRESS + RETURN',
+      gear: 'pallof',
+      frames: [
+        { arms: [[[145,96],[133,94]], [[146,106],[134,106]]] },
+        { arms: [[[163,96],[184,94]], [[164,106],[185,106]]] },
+        { arms: [[[163,96],[184,94]], [[164,106],[185,106]]] },
+        { arms: [[[145,96],[133,94]], [[146,106],[134,106]]] }
+      ]
+    },
+    suitcasecarry: {
+      title: 'Suitcase carry',
+      cue: 'Stand tall and walk with one load held at your side. Keep the loaded shoulder relaxed, torso upright and steps controlled; then change hands to carry on the other side. Choose a load you can comfortably control.',
+      tag: 'ONE-SIDED LOAD · WALK TALL',
+      gear: 'carry',
+      frames: [
+        { arms: [[[106,108],[101,139]], [[148,108],[157,145]]], legs: [[[110,157],[108,180],[96,182]], [[143,157],[144,179],[158,182]]] },
+        { arms: [[[105,108],[94,135]], [[148,108],[157,145]]], legs: [[[110,157],[98,170],[88,172]], [[143,157],[150,167],[164,169]]] },
+        { arms: [[[106,108],[101,139]], [[148,108],[157,145]]], legs: [[[110,157],[108,180],[96,182]], [[143,157],[144,179],[158,182]]] },
+        { arms: [[[108,108],[111,143]], [[148,108],[157,145]]], legs: [[[110,157],[116,167],[128,169]], [[143,157],[145,180],[158,182]]] }
+      ]
+    }
+  };
+  const ids = Object.keys(specs);
+  const create = (name, attrs = {}) => {
+    const node = global.document.createElementNS(NS, name);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+    return node;
+  };
+  const line = (a,b) => `M${a[0]} ${a[1]} L${b[0]} ${b[1]}`;
+  const lerp = (a,b,t) => Array.isArray(a) ? a.map((v,i)=>lerp(v,b[i],t)) : a+(b-a)*t;
+  function render(container, id) {
+    const spec = specs[id];
+    if (!spec) return prior.render(container,id);
+    if (!container || typeof container.appendChild !== 'function') throw new TypeError('render requires a DOM container');
+    if (container.__mmEquipmentCleanup) container.__mmEquipmentCleanup();
+    const uid = `mm-eq-${id}-${Math.random().toString(36).slice(2,9)}`;
+    const svg = create('svg',{viewBox:'0 0 240 230',role:'img','aria-labelledby':`${uid}-title ${uid}-desc`,class:'spooky-demo',focusable:'false','preserveAspectRatio':'xMidYMid meet'});
+    Object.assign(svg.style,{display:'block',width:'100%',height:'auto',maxWidth:'440px',marginInline:'auto'});
+    const title=create('title',{id:`${uid}-title`}); title.textContent=spec.title;
+    const desc=create('desc',{id:`${uid}-desc`}); desc.textContent=`${spec.cue} Animated illustration shows the relevant cable, anchor or hand-held load.`;
+    svg.append(title,desc);
+    const defs=create('defs'),bg=create('linearGradient',{id:`${uid}-bg`,x1:'0',y1:'0',x2:'1',y2:'1'});
+    bg.append(create('stop',{offset:'0','stop-color':'#261936'}),create('stop',{offset:'1','stop-color':'#10121f'})); defs.append(bg); svg.append(defs);
+    svg.append(create('rect',{x:1,y:1,width:238,height:228,rx:18,fill:`url(#${uid}-bg)`,stroke:'#65517a','stroke-width':1.4}));
+    svg.append(create('circle',{cx:208,cy:43,r:18,fill:'#d4c3f2',opacity:'.12'}));
+    [[26,47],[46,32],[210,82],[30,116],[208,126]].forEach(([x,y],i)=>svg.append(create('circle',{cx:x,cy:y,r:i%2?1.1:1.5,fill:'#c8a5f2',opacity:'.7'})));
+    const label=create('text',{x:12,y:19,fill:'#f0e8ff','font-size':'7.1','font-family':'system-ui,sans-serif','font-weight':'700','letter-spacing':'.35'});label.textContent=spec.tag;svg.append(label);
+    const path=(d,stroke,width,extra={})=>create('path',{d,fill:'none',stroke,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',...extra});
+    svg.append(path('M18 187H222','#69577b',2));
+    let gear=[];
+    if(spec.gear==='facepull') {
+      svg.append(path('M48 49V177M31 49H63M48 62V77M42 77H54','#9a86ae',5));
+      svg.append(create('circle',{cx:48,cy:76,r:6,fill:'#29213a',stroke:'#d2bde1','stroke-width':2}));
+      gear=[path('', '#f2d8f1',1.8),path('', '#f2d8f1',1.8),path('', '#f0c4e2',4.4),path('', '#f0c4e2',4.4)];svg.append(...gear);
+      const tx=create('text',{x:16,y:204,fill:'#cbbadd','font-size':'7','font-family':'system-ui,sans-serif'});tx.textContent='PULLEY + ROPE AT FACE HEIGHT';svg.append(tx);
+    } else if(spec.gear==='pallof') {
+      svg.append(path('M43 54V176M29 54H57M43 96H57','#9a86ae',5));
+      svg.append(create('circle',{cx:43,cy:99,r:5.5,fill:'#29213a',stroke:'#d2bde1','stroke-width':2}));
+      gear=[path('', '#67c7ef',4.2),path('', '#c9f1ff',1.2)];svg.append(...gear);
+      const stop=create('rect',{x:39,y:180,width:11,height:4,rx:2,fill:'#e7d7ef'});svg.append(stop);
+      const tx=create('text',{x:16,y:204,fill:'#cbbadd','font-size':'7','font-family':'system-ui,sans-serif'});tx.textContent='FIXED CHEST-HEIGHT ANCHOR';svg.append(tx);
+    } else {
+      const tx=create('text',{x:16,y:204,fill:'#cbb
