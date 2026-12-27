@@ -1,0 +1,117 @@
+*2+nx*4} ${y+ty*2+ny*4} ${x+tx*2-nx*4} ${y+ty*2-ny*4}`});
+ thighBand.setAttribute('d',loops.join(' '));
+}
+if (resistanceBand) {
+const [a0,a1] = p.ankle, [t0,t1] = p.toe;
+resistanceBand.setAttribute('d', `M${a0[0]} ${a0[1]} Q${a0[0]+4} ${a0[1]+6} ${t0[0]} ${t0[1]} Q${(t0[0]+t1[0])/2} ${(t0[1]+t1[1])/2+5} ${t1[0]} ${t1[1]} Q${t1[0]-4} ${t1[1]-6} ${a1[0]} ${a1[1]} Q${(a0[0]+a1[0])/2} ${(a0[1]+a1[1])/2-6} ${a0[0]} ${a0[1]}`);
+}
+if (contactHands) {
+p.wr.forEach(([x,y],i) => {
+const fingerSpread = i === 0 ? -1 : 1;
+contactHands.children[i].setAttribute('d', `M${x} ${y} l-5 1 m1 -1 l-3 -3 m4 3 l-2 -4 m5 4 l0 -4`);
+contactHands.children[i].setAttribute('transform', `translate(0 ${fingerSpread * 2})`);
+});
+}
+if (bandOverlay) {
+ const paths=[...bandOverlay.children];
+ const loopAt=(a,b,t)=>{const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,tx=dx/len,ty=dy/len;return `M${x-tx*3} ${y-ty*3} C${x-tx*3+nx*5} ${y-ty*3+ny*5} ${x+tx*3+nx*5} ${y+ty*3+ny*5} ${x+tx*3} ${y+ty*3} C${x+tx*3-nx*5} ${y+ty*3-ny*5} ${x-tx*3-nx*5} ${y-ty*3-ny*5} ${x-tx*3} ${y-ty*3}`};
+ if(id==='bandedsidelegraise'||id==='bandedglutebridge') p.hip.forEach((hip,i)=>paths[i].setAttribute('d',loopAt(hip,p.knee[i],id==='bandedglutebridge'?.72:.55)));
+ else {const a=p.ankle[0],b=p.ankle[1],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];paths[0].setAttribute('d',`M${a[0]} ${a[1]} Q${mid[0]} ${mid[1]-8} ${b[0]} ${b[1]}`);paths[1].setAttribute('d',loopAt(b,p.toe[1],.22));}
+}
+head.setAttribute('cx',p.head[0]); head.setAttribute('cy',p.head[1]);
+      // Tiny face mark, deliberately abstract and non-gory.
+      face.setAttribute('d', `M${p.head[0]-4} ${p.head[1]+2}q2 2 4 0m2 0q2 2 4 0`);
+      joints.forEach(({node,key,i}) => { node.setAttribute('cx',p[key][i][0]); node.setAttribute('cy',p[key][i][1]); });
+    }
+
+    const frames = frameSets[id];
+    let raf = 0, stopped = false, startAt = 0, paused = false, pausedAt = 0;
+    const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)');
+    const segmentMs = id === 'catcow' || id === 'childpose' ? 1900 : 1350;
+    function tick(now) {
+      if (stopped || paused) return;
+      if (reduced && reduced.matches) { draw(frames[Math.floor(frames.length/2)]); raf = 0; return; }
+      if (!startAt) startAt = now;
+      const total = segmentMs * frames.length;
+      const t = ((now - startAt) % total) / segmentMs;
+      const index = Math.floor(t), local = t - index;
+      const eased = (1 - Math.cos(Math.PI * local)) / 2;
+      draw(interpolate(frames[index], frames[(index+1)%frames.length], eased));
+      raf = global.requestAnimationFrame(tick);
+    }
+    draw(reduced && reduced.matches ? frames[Math.floor(frames.length/2)] : frames[0]);
+    if (!(reduced && reduced.matches)) raf = global.requestAnimationFrame(tick);
+    const cleanup = () => { stopped = true; if (raf) global.cancelAnimationFrame(raf); if (instances.get(container) === cleanup) instances.delete(container); };
+    cleanup.pause = () => { if (stopped || paused) return; paused = true; pausedAt = global.performance.now(); if (raf) global.cancelAnimationFrame(raf); raf = 0; };
+    cleanup.resume = () => { if (stopped || !paused) return; paused = false; if (startAt) startAt += global.performance.now() - pausedAt; if (!(reduced && reduced.matches)) raf = global.requestAnimationFrame(tick); };
+    instances.set(container, cleanup);
+    return cleanup;
+  }
+
+  // Merged renderer: rich animation draft + preserved cable/band equipment.
+// Targeted lateral-raise correction: progressive out-to-the-side arm path.
+frameSets.lateralraise = [
+pose([120,43],[120,62],[[109,74],[131,74]],[[98,91],[142,91]],[[94,111],[146,111]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0),
+pose([120,43],[120,62],[[109,74],[131,74]],[[93,79],[147,79]],[[78,80],[162,80]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0),
+pose([120,43],[120,62],[[109,74],[131,74]],[[92,76],[148,76]],[[77,77],[163,77]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0),
+pose([120,43],[120,62],[[109,74],[131,74]],[[93,79],[147,79]],[[78,80],[162,80]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0),
+pose([120,43],[120,62],[[109,74],[131,74]],[[98,91],[142,91]],[[94,111],[146,111]],[[113,127],[127,127]],[[109,154],[131,154]],[[108,181],[132,181]],[[96,184],[144,184]],0)
+];
+
+/* Additive equipment demos for the four reel moves that previously had no animation. */
+const equipmentDemoSpecs = {
+  backextensionreelone: {
+    title:'Back extensions · Reel 1', cue:'On a back-extension station, hinge at the hips and raise your torso only until it aligns comfortably with your legs; lower slowly without arching past neutral.', tag:'HIP HINGE · CONTROLLED RETURN', gear:'extension',
+    frames:[
+      {head:[169,157],s:[153,148],hip:[126,126],arms:[[[153,148],[163,132]],[[155,151],[166,137]]],legs:[[[98,149],[65,169]],[[104,151],[72,171]]]},
+      {head:[183,78],s:[171,91],hip:[126,126],arms:[[[171,91],[158,110]],[[173,94],[161,115]]],legs:[[[98,149],[65,169]],[[104,151],[72,171]]]},
+      {head:[183,78],s:[171,91],hip:[126,126],arms:[[[171,91],[158,110]],[[173,94],[161,115]]],legs:[[[98,149],[65,169]],[[104,151],[72,171]]]},
+      {head:[169,157],s:[153,148],hip:[126,126],arms:[[[153,148],[163,132]],[[155,151],[166,137]]],legs:[[[98,149],[65,169]],[[104,151],[72,171]]]}
+    ]
+  },
+  benchholdfortyfive: {
+    title:'45° bench back-extension hold · Reel 2', cue:'Secure your feet and rest your hips on the 45-degree bench pad. Raise to a comfortable straight line from head through hips to legs, then hold and breathe without arching back.', tag:'45° BENCH · NEUTRAL HOLD', gear:'extension',
+    frames:[
+      {head:[183,78],s:[171,91],hip:[126,126],arms:[[[171,91],[158,110]],[[173,94],[161,115]]],legs:[[[98,149],[65,169]],[[104,151],[72,171]]]},
+      {head:[183,77],s:[171,90],hip:[126,126],arms:[[[171,90],[158,109]],[[173,93],[161,114]]],legs:[[[98,149],[65,169]],[[104,151],[72,171]]]},
+      {head:[183,78],s:[171,91],hip:[126,126],arms:[[[171,91],[158,110]],[[173,94],[161,115]]],legs:[[[98,149],[65,169]],[[104,151],[72,171]]]},
+      {head:[183,77],s:[171,90],hip:[126,126],arms:[[[171,90],[158,109]],[[173,93],[161,114]]],legs:[[[98,149],[65,169]],[[104,151],[72,171]]]}
+    ]
+  },
+  chestsupportedrowreelone: {
+    title:'Chest-supported rows · Reel 1', cue:'Keep your chest against the inclined pad and neck relaxed. Draw both elbows toward your ribs, then lower the weights slowly without shrugging.', tag:'CHEST ON PAD · ROW + LOWER', gear:'incline',
+    frames:[
+      {head:[151,76],s:[137,96],hip:[102,148],arms:[[[139,128],[146,157]],[[143,130],[151,159]]],legs:[[[81,164],[58,181]],[[87,166],[64,182]]]},
+      {head:[151,76],s:[137,96],hip:[102,148],arms:[[[157,113],[172,123]],[[160,116],[176,126]]],legs:[[[81,164],[58,181]],[[87,166],[64,182]]]},
+      {head:[151,76],s:[137,96],hip:[102,148],arms:[[[157,113],[172,123]],[[160,116],[176,126]]],legs:[[[81,164],[58,181]],[[87,166],[64,182]]]},
+      {head:[151,76],s:[137,96],hip:[102,148],arms:[[[139,128],[146,157]],[[143,130],[151,159]]],legs:[[[81,164],[58,181]],[[87,166],[64,182]]]}
+    ]
+  },
+  singlearmrowreelfour: {
+    title:'Single-arm rows · Reel 4', cue:'Use the illustrated one-hand, one-knee bench support as a suggested setup. Keep your back steady, row the weight toward your hip without twisting, then lower; repeat on the other side.', tag:'STEADY BACK · ROW TO HIP', gear:'singlebench',
+    frames:[
+      {head:[87,93],s:[108,106],hip:[151,111],arms:[[[108,128],[107,148]],[[149,132],[163,150]]],legs:[[[132,148],[129,173]],[[169,145],[184,178]]]},
+      {head:[87,93],s:[108,106],hip:[151,111],arms:[[[108,128],[107,148]],[[148,106],[159,114]]],legs:[[[132,148],[129,173]],[[169,145],[184,178]]]},
+      {head:[87,93],s:[108,106],hip:[151,111],arms:[[[108,128],[107,148]],[[148,106],[159,114]]],legs:[[[132,148],[129,173]],[[169,145],[184,178]]]},
+      {head:[87,93],s:[108,106],hip:[151,111],arms:[[[108,128],[107,148]],[[149,132],[163,150]]],legs:[[[132,148],[129,173]],[[169,145],[184,178]]]}
+    ]
+  }
+};
+for (const [id,spec] of Object.entries(equipmentDemoSpecs)) {
+  titles[id]=[spec.title,spec.cue];
+  frameSets[id]=[stand]; // Register with the existing selector; the renderer below supplies the detailed scene.
+}
+function renderEquipmentDemo(container,id) {
+  const spec=equipmentDemoSpecs[id];
+  if (!container || typeof container.appendChild!=='function') throw new TypeError('render requires a DOM container');
+  const previous=instances.get(container); if(previous) previous();
+  const uid=`mm-eq-${id}-${Math.random().toString(36).slice(2,8)}`;
+  const svg=el('svg',{viewBox:'0 0 240 230',role:'img','aria-labelledby':`${uid}-title ${uid}-desc`,class:'spooky-demo',focusable:'false','preserveAspectRatio':'xMidYMid meet'});
+  Object.assign(svg.style,{display:'block',width:'100%',height:'auto',maxWidth:'440px',marginInline:'auto'});
+  const title=el('title',{id:`${uid}-title`}); title.textContent=spec.title;
+  const desc=el('desc',{id:`${uid}-desc`}); desc.textContent=`${spec.cue} The illustration explicitly shows the required ${spec.gear==='extension'?'45-degree back-extension station with hip pad and ankle rollers':spec.gear==='incline'?'inclined chest-support bench and two hand weights':'supporting bench and a single dumbbell'}.`;
+  svg.append(title,desc);
+  const defs=el('defs'),bg=el('linearGradient',{id:`${uid}-bg`,x1:'0',y1:'0',x2:'1',y2:'1'});
+  bg.append(el('stop',{offset:'0','stop-color':'#261936'}),el('stop',{offset:'1','stop-color':'#10121f'})); defs.append(bg);
+  svg.append(defs,el('rect',{x:1,y:1,width:238,height:228,rx:18,fill:`url(#${uid}-bg)`,stroke:'#65517a','stroke-width':1.4}));
+  svg.append(el('circle',{cx:210,cy:43,r:18,fill:'#d4c3
