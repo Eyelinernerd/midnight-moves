@@ -1,0 +1,82 @@
+add','font-size':'7','font-family':'system-ui,sans-serif'});tx.textContent='ONE WEIGHT HELD BESIDE THE LEG';svg.append(tx);
+    }
+    // Stable, upright figure; hand/arm and foot positions move with the exercise.
+    const figure=create('g',{'stroke-linecap':'round','stroke-linejoin':'round'});svg.append(figure);
+    const torso=path('', '#e5a2d8',16),spine=path('', '#ffd6ef',2),neck=path('', '#dca5d9',7);
+    const head=create('circle',{r:10.5,fill:'#e9b5df',stroke:'#ffd6ef','stroke-width':2});
+    figure.append(torso,spine,neck,head);
+    const arms=[path('','#d5a0dd',8),path('','#c797eb',7.5,{opacity:'.84'})],legs=[path('','#dda0d2',10),path('','#cf92c7',10,{opacity:'.85'}),path('','#dda0d2',8),path('','#cf92c7',8,{opacity:'.85'})];
+    figure.append(...arms,...legs);
+    const hipbar=path('','#9f6f9e',6);figure.append(hipbar);
+    const elbowDots=[0,1].map(()=>create('circle',{r:3,fill:'#f3c3e6'})),hands=[0,1].map(()=>create('circle',{r:3.2,fill:'#ffe1f3'}));figure.append(...elbowDots,...hands);
+    let load=null;
+    if(spec.gear==='carry') { load=create('g',{ 'aria-hidden':'true',stroke:'#f5e8ff','stroke-width':2.2,'stroke-linecap':'round'});load.append(create('path',{d:'M-6 0H6'}),create('path',{d:'M-6 -5V5M6 -5V5'}),create('path',{d:'M-10 -3V3M10 -3V3'}));svg.append(load); }
+    const fixed={head:[133,66],s:[126,88],hip:[128,140],legs:[[[113,158],[106,180],[95,182]],[[143,158],[149,180],[160,182]]],arms:null};
+    function draw(frame) {
+      const armsNow=frame.arms;
+      const headAt=spec.gear==='facepull'?[139,66]:spec.gear==='pallof'?[127,66]:[132,66];
+      const shoulders=spec.gear==='facepull'?[132,88]:spec.gear==='pallof'?[119,88]:[125,88];
+      const hip=spec.gear==='facepull'?[136,140]:spec.gear==='pallof'?[126,140]:[128,140];
+      head.setAttribute('cx',headAt[0]);head.setAttribute('cy',headAt[1]);
+      torso.setAttribute('d',`M${shoulders[0]} ${shoulders[1]} Q${(shoulders[0]+hip[0])/2} 114 ${hip[0]} ${hip[1]}`);
+      spine.setAttribute('d',line(shoulders,hip));neck.setAttribute('d',`M${headAt[0]} ${headAt[1]+10} L${shoulders[0]} ${shoulders[1]}`);
+      hipbar.setAttribute('d',`M${hip[0]-11} ${hip[1]}L${hip[0]+11} ${hip[1]}`);
+      armsNow.forEach((arm,i)=>{
+        const sh=[shoulders[0]+(i?7:-7),shoulders[1]+(i?3:0)],elbow=arm[0],hand=arm[1];
+        arms[i].setAttribute('d',`M${sh[0]} ${sh[1]} L${elbow[0]} ${elbow[1]} L${hand[0]} ${hand[1]}`);
+        elbowDots[i].setAttribute('cx',elbow[0]);elbowDots[i].setAttribute('cy',elbow[1]);hands[i].setAttribute('cx',hand[0]);hands[i].setAttribute('cy',hand[1]);
+      });
+      const legSet=frame.legs||fixed.legs;
+      legSet.forEach((leg,i)=>{const start=[hip[0]+(i?7:-7),hip[1]],knee=leg[0],ankle=leg[1],toe=leg[2];legs[i*2].setAttribute('d',`M${start[0]} ${start[1]} L${knee[0]} ${knee[1]} L${ankle[0]} ${ankle[1]}`);legs[i*2+1].setAttribute('d',`M${ankle[0]} ${ankle[1]} L${toe[0]} ${toe[1]}`);});
+      if(spec.gear==='facepull') {
+        armsNow.forEach((a,i)=>{gear[i].setAttribute('d',line([48,76],a[1]));gear[i+2].setAttribute('d',`M${a[1][0]-4} ${a[1][1]-3} L${a[1][0]+4} ${a[1][1]+3}`);});
+      } else if(spec.gear==='pallof') {
+        const [a,b]=armsNow.map(x=>x[1]);gear[0].setAttribute('d',`M43 99 Q${(43+a[0])/2} 96 ${a[0]} ${a[1]}`);gear[1].setAttribute('d',line(a,b));
+      } else if(load) {
+        const p=armsNow[1][1];load.setAttribute('transform',`translate(${p[0]+2} ${p[1]+2})`);
+      }
+    }
+    container.replaceChildren(svg);
+    let raf=0,stopped=false,paused=false,pausedAt=0,startAt=0;
+    const frames=spec.frames,segment=850,reduced=global.matchMedia?.('(prefers-reduced-motion: reduce)');
+    function tick(now){if(stopped||paused)return;if(reduced?.matches){draw(frames[Math.floor(frames.length/2)]);raf=0;return;}if(!startAt)startAt=now;const t=((now-startAt)%(segment*frames.length))/segment,i=Math.floor(t),u=(1-Math.cos(Math.PI*(t-i)))/2;draw({arms:lerp(frames[i].arms,frames[(i+1)%frames.length].arms,u),legs:frames[i].legs&&frames[(i+1)%frames.length].legs?lerp(frames[i].legs,frames[(i+1)%frames.length].legs,u):(frames[i].legs||frames[(i+1)%frames.length].legs)});raf=global.requestAnimationFrame(tick);}
+    draw(frames[0]);if(!reduced?.matches)raf=global.requestAnimationFrame(tick);
+    const cleanup=()=>{stopped=true;if(raf)global.cancelAnimationFrame(raf);if(container.__mmEquipmentCleanup===cleanup)delete container.__mmEquipmentCleanup;};
+    cleanup.pause=()=>{if(stopped||paused)return;paused=true;pausedAt=global.performance?.now?.()||0;if(raf)global.cancelAnimationFrame(raf);raf=0;};
+    cleanup.resume=()=>{if(stopped||!paused)return;paused=false;const now=global.performance?.now?.()||pausedAt;if(startAt)startAt+=now-pausedAt;if(!reduced?.matches)raf=global.requestAnimationFrame(tick);};
+    container.__mmEquipmentCleanup=cleanup;return cleanup;
+  }
+  const exerciseIds=[...prior.exerciseIds,...ids.filter(id=>!prior.exerciseIds.includes(id))];
+  global.SpookyDemos=Object.freeze({exerciseIds:Object.freeze(exerciseIds),render(container,id){return specs[id]?render(container,id):prior.render(container,id);}});
+})(typeof window!=='undefined'?window:globalThis);
+
+const kaylaLibraryGroups=[
+ {id:'kayla_back_reel',name:'Coach Kayla · back routine · library only',url:'https://www.instagram.com/reel/DgcQ1Zypq3j/',moves:[
+  {name:'Back extensions · Reel 1',sets:3,reps:'12–15',manual:true,demo:'backextensionreelone',cue:'Reel 1: 3×12–15. Use a controlled, comfortable back-extension range; no load specified.'},
+  {name:'Chest-supported rows · Reel 1',sets:3,reps:'10–12',manual:true,demo:'chestsupportedrowreelone',cue:'Reel 1: 3×10–12. Chest-supported row; load not specified.'},
+  {name:'YTW raises · Reel 1',sets:2,reps:12,manual:true,cue:'Reel 1: 2×12. Y-T-W raise sequence; load not specified.'},
+  {name:'Face pulls · Reel 1',sets:3,reps:'12–15',manual:true,demo:'facepullreelone',cue:'Reel 1: 3×12–15. Load not specified.'},
+  {name:'Bird dogs · Reel 1',sets:2,reps:'8–12',perSide:true,manual:true,demo:'birddog',cue:'Reel 1: 2×8–12 per side with a 2-second hold.'}
+ ]},
+ {id:'kayla_core_reel',name:'Coach Kayla · core routine · library only',url:'https://www.instagram.com/reel/DgkYeZCpmXm/',moves:[
+  {name:'Bird dogs · Reel 2',sets:3,reps:8,perSide:true,manual:true,demo:'birddog',cue:'Reel 2: 3×8 each side, 2-second hold.'},
+  {name:'45° bench back-extension hold · Reel 2',manual:true,demo:'benchholdfortyfive',cue:'45° bench hold; dose not specified here.'},
+  {name:'Suitcase carries · Reel 2',manual:true,demo:'suitcasecarry',cue:'Suitcase carries; load, distance and dose not specified here.'},
+  {name:'Dead bugs · Reel 2',manual:true,demo:'deadbug',cue:'Dead bugs; source dose not specified.'}
+ ]},
+ {id:'kayla_standing_core_reel',name:'Coach Kayla · standing core · library only',url:'https://www.instagram.com/reel/Dgh3qZcpbOR/',moves:[
+  {name:'Standing core march · Reel 3',manual:true,demo:'march',cue:'Standing core march; no dose specified.'},
+  {name:'Pallof press · Reel 3',manual:true,demo:'pallofpressreelthree',cue:'Pallof press with a 2–3-second hold; sets and reps not specified.'},
+  {name:'Bird dogs · Reel 3',perSide:true,manual:true,demo:'birddog',cue:'Standing-core reel: reach opposite arm and leg without arching. Sets, reps and hold duration are not specified.'}
+ ]},
+ {id:'kayla_y_raise_reel',name:'Coach Kayla · Y raises and rows · library only',url:'https://www.instagram.com/reel/DgpzMumpA28/',moves:[
+  {name:'Prone Y raises · Reel 4',sets:3,reps:10,manual:true,demo:'proney',cue:'Reel 4: 3×10. Load not specified.'},
+  {name:'Single-arm rows · Reel 4',perSide:true,manual:true,demo:'singlearmrowreelfour',cue:'Start with the weaker side and match its reps on the other side; dose and load not specified.'},
+  {name:'Single-leg balance · Reel 4',perSide:true,manual:true,demo:'singleleghold',cue:'Balance on each leg; hold time and dose not specified.'}
+ ]}
+];
+for(const group of kaylaLibraryGroups){const w={id:group.id,name:group.name,category:'Source-verified exercise library',sources:[{label:'Coach Kayla Instagram reel',url:group.url}]};for(const m of group.moves)addLibraryEntry(m,w)}
+for(const w of custom.filter(validWorkout))for(const m of w.moves)addLibraryEntry(m,w);
+function presetLinks(w){const raw=Array.isArray(w.sources)?w.sources:(w.link?[{label:'Instagram source',url:w.link}]:[]);return raw.filter(x=>x&&safeHttpUrl(x.url)).map(x=>`<span class="small">Source: <a style="color:var(--accent)" target="_blank" rel="noopener noreferrer" href="${esc(safeHttpUrl(x.url))}">${esc(x.label||'Workout source')}</a></span>`).join('<br>')}
+function screen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));}
+function mkSequence(w,requestedRounds=1){const rounds=Math.max(1,Math.min(10,Number.isInteger(Number(requestedRounds))?Number(requestedRounds):1));let one=[];w.moves.forEach((m,i)=>{if(i>0&&Number(w.rest)>0)one.push({name:'Take a breather',seconds:Number(w.rest),demo:'',cue:'Breathe and get ready for the next move.',rest:true,mode:'timed'});const mode=inferMode(m),seconds=Number(m.seconds)||0;if(mode==='timed'&&seconds>0){if(m.repeatTimedSets&&Number.isInteger(m.sets)&&m.sets>0){for(let set=1;set<=m.sets;set++){const sides=m.perSide?['Left side','Right side']:[''];for(const side of sides)one.push({...m,manual:false,mode:'timed',stepNote:`Set ${set} of ${m.sets}${side?' · '+side:''} · ${seconds} seconds`})}}else if(m.perSide)for(const side of ['Left side','Right side'])one.push({...m,manual:false,mode:'timed',stepNote:`${side} · ${seconds} seconds`});else one.push({...m,manual:false,mode:'timed'})}else if(Number.isInteger(m.sets)&&m.sets>0){for(let set=1;set<=m.sets;set++){const sides=m.perSide?['Left side','Right side']:[''];for(const side of sides)one.push({...m,manual:true,mode:'manual',stepNote:`Set ${set} of ${m.sets}${side?' · '+side:''}${m.reps?` · ${m.reps} reps${m.perSide?' per side':''}`:''}`})}}else one.push({...m,manual:true,mode:'manual',...(Number.isInteger(m.reps)&&m.reps>0?{stepNote:`
