@@ -1,0 +1,96 @@
+f2',opacity:'.1'}));
+  [[26,47],[46,32],[211,80],[31,109],[207,122]].forEach(([x,y],i)=>svg.append(el('circle',{cx:x,cy:y,r:i%2?1.1:1.5,fill:'#c8a5f2',opacity:'.7'})));
+  const label=el('text',{x:13,y:20,fill:'#f0e8ff','font-size':'8.1','font-family':'system-ui,sans-serif','font-weight':'700','letter-spacing':'.55'}); label.textContent=spec.tag; svg.append(label);
+  const addPath=(d,stroke,width,extra={})=>el('path',{d,fill:'none',stroke,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',...extra});
+  const floor=el('path',{d:'M17 187H223',stroke:'#69577b','stroke-width':2,'stroke-linecap':'round'}); svg.append(floor);
+  if(spec.gear==='extension') {
+    svg.append(addPath('M53 173L124 124L154 179M96 181H186M122 128L143 177',' #9481a8'.trim(),5));
+    svg.append(addPath('M106 138L130 121L138 128L116 145Z','#c7b1da',2,{fill:'#58466e'}));
+    svg.append(addPath('M53 159V178M62 158V178M47 158H67',' #c7b1da'.trim(),5));
+    svg.append(addPath('M91 181V185M182 179V185',' #c7b1da'.trim(),3));
+    const tag=el('text',{x:17,y:202,fill:'#cbbadd','font-size':'7','font-family':'system-ui,sans-serif'});tag.textContent='PAD AT HIPS  ·  FEET SECURED';svg.append(tag);
+  } else if(spec.gear==='incline') {
+    svg.append(addPath('M91 163L137 93L153 99L109 169Z','#a995bc',2,{fill:'#57446b'}));
+    svg.append(addPath('M95 159L140 91',' #d5c1e6'.trim(),6));
+    svg.append(addPath('M111 169L117 184M149 98L169 181M101 184H181',' #9583a9'.trim(),5));
+    const tag=el('text',{x:17,y:202,fill:'#cbbadd','font-size':'7','font-family':'system-ui,sans-serif'});tag.textContent='INCLINED CHEST-SUPPORT BENCH';svg.append(tag);
+  } else {
+    svg.append(addPath('M93 150H151M99 151V181M146 151V181M89 181H156',' #a995bc'.trim(),5));
+    svg.append(el('rect',{x:96,y:143,width:55,height:8,rx:4,fill:'#59466e',stroke:'#d5c1e6','stroke-width':2}));
+    const tag=el('text',{x:17,y:202,fill:'#cbbadd','font-size':'7','font-family':'system-ui,sans-serif'});tag.textContent='ONE HAND + ONE KNEE SUPPORTED';svg.append(tag);
+  }
+  const shadow=el('ellipse',{cx:125,cy:185,rx:51,ry:4,fill:'#080811',opacity:'.42'}); svg.append(shadow);
+  const figure=el('g',{'stroke-linecap':'round','stroke-linejoin':'round'}); svg.append(figure);
+  const torso=addPath('', '#e5a2d8',17), spine=addPath('', '#ffd6ef',2.2,'');
+  const head=el('circle',{r:10.5,fill:'#e9b5df',stroke:'#ffd6ef','stroke-width':2});
+  const eye=el('circle',{r:1.1,fill:'#493454'}); figure.append(torso,spine,head,eye);
+  const armPaths=[],legPaths=[],jointNodes=[];
+  for(let i=0;i<2;i++) { armPaths.push(addPath('','#c797eb',7.2,{opacity:i?'.78':'1'})); figure.append(armPaths[i]); }
+  for(let i=0;i<2;i++) { legPaths.push(addPath('','#e5a2d8',8.4,{opacity:i?'.76':'1'})); figure.append(legPaths[i]); }
+  for(let i=0;i<4;i++){const j=el('circle',{r:2.5,fill:'#f3c3e6'});jointNodes.push(j);figure.append(j);}
+  const weights=[];
+  const weightedArms=spec.gear==='incline'?[0,1]:(spec.gear==='singlebench'?[1]:[]);
+  for(const armIndex of weightedArms) {const g=el('g',{stroke:'#e9d5f5','stroke-width':2.4,'stroke-linecap':'round'});g.append(el('path',{d:'M-6 0H6'}),el('path',{d:'M-6 -4V4M6 -4V4'}));svg.append(g);weights[armIndex]=g;}
+  const mix=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>mix(v,b[i],t)):a&&typeof a==='object'?Object.fromEntries(Object.keys(a).map(k=>[k,mix(a[k],b[k],t)])):a+(b-a)*t;
+  const xy=(a,b)=>`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
+  const path3=(a,b,c)=>`M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${c[0]} ${c[1]}`;
+  function draw(p) {
+    const mid=[(p.s[0]+p.hip[0])/2-2,(p.s[1]+p.hip[1])/2];
+    torso.setAttribute('d',`M${p.s[0]} ${p.s[1]}Q${mid[0]} ${mid[1]} ${p.hip[0]} ${p.hip[1]}`);
+    spine.setAttribute('d',xy(p.s,p.hip)); head.setAttribute('cx',p.head[0]);head.setAttribute('cy',p.head[1]);eye.setAttribute('cx',p.head[0]+4);eye.setAttribute('cy',p.head[1]-1);
+    p.arms.forEach((a,i)=>{const start=[p.s[0]+(i?3:-2),p.s[1]+(i?3:-2)];armPaths[i].setAttribute('d',path3(start,a[0],a[1]));const j=jointNodes[i];j.setAttribute('cx',a[0][0]);j.setAttribute('cy',a[0][1]);if(weights[i])weights[i].setAttribute('transform',`translate(${a[1][0]} ${a[1][1]}) rotate(-20)`);});
+    p.legs.forEach((l,i)=>{const start=[p.hip[0]+(i?2:-2),p.hip[1]+(i?2:-2)];legPaths[i].setAttribute('d',path3(start,l[0],l[1]));const j=jointNodes[2+i];j.setAttribute('cx',l[0][0]);j.setAttribute('cy',l[0][1]);});
+  }
+  container.replaceChildren(svg);
+  let raf=0,stopped=false,paused=false,pausedAt=0,startAt=0;
+  const frames=spec.frames,segment=850,reduced=global.matchMedia?.('(prefers-reduced-motion: reduce)');
+  function tick(now){if(stopped||paused)return;if(reduced?.matches){draw(frames[Math.floor(frames.length/2)]);raf=0;return;}if(!startAt)startAt=now;const t=((now-startAt)%(segment*frames.length))/segment,i=Math.floor(t),u=(1-Math.cos(Math.PI*(t-i)))/2;draw(mix(frames[i],frames[(i+1)%frames.length],u));raf=global.requestAnimationFrame(tick);}
+  draw(reduced?.matches?frames[Math.floor(frames.length/2)]:frames[0]);if(!reduced?.matches)raf=global.requestAnimationFrame(tick);
+  const cleanup=()=>{stopped=true;if(raf)global.cancelAnimationFrame(raf);if(instances.get(container)===cleanup)instances.delete(container);};
+  cleanup.pause=()=>{if(stopped||paused)return;paused=true;pausedAt=global.performance.now();if(raf)global.cancelAnimationFrame(raf);raf=0;};
+  cleanup.resume=()=>{if(stopped||!paused)return;paused=false;if(startAt)startAt+=global.performance.now()-pausedAt;if(!reduced?.matches)raf=global.requestAnimationFrame(tick);};
+  instances.set(container,cleanup);return cleanup;
+}
+
+function render(container, exerciseId) {
+  const equipmentId=String(exerciseId||'').toLowerCase().replace(/[^a-z]/g, '');
+  if (equipmentDemoSpecs[equipmentId]) return renderEquipmentDemo(container,equipmentId);
+  if (!container || typeof container.appendChild !== 'function') throw new TypeError('render requires a DOM container');
+  const id = String(exerciseId || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (!frameSets[id]) throw new RangeError(`Unknown exerciseId: ${exerciseId}`);
+  const previous = instances.get(container);
+  if (previous) previous();
+  const frames = frameSets[id], [title, cue] = titles[id];
+  const uid = `sd-${id}-${Math.random().toString(36).slice(2,10)}`;
+  const svg = el('svg', { viewBox:'0 0 240 220', role:'img', 'aria-labelledby':`${uid}-title ${uid}-desc`, class:'spooky-demo', focusable:'false', preserveAspectRatio:'xMidYMid meet' });
+  Object.assign(svg.style, { display:'block', width:'100%', height:'auto', maxWidth:'440px', marginInline:'auto' });
+  const titleNode=el('title',{id:`${uid}-title`}); titleNode.textContent=title;
+  const desc=el('desc',{id:`${uid}-desc`}); desc.textContent=`${cue} Simplified animated line illustration; follow the written cue and use a comfortable range.`;
+  svg.append(titleNode,desc);
+  const defs=el('defs'), bg=el('linearGradient',{id:`${uid}-bg`,x1:'0',y1:'0',x2:'1',y2:'1'});
+  bg.append(el('stop',{offset:'0','stop-color':'#261936'}),el('stop',{offset:'1','stop-color':'#10121f'}));
+  const shade=el('linearGradient',{id:`${uid}-floor`,x1:'0',y1:'0',x2:'0',y2:'1'});
+  shade.append(el('stop',{offset:'0','stop-color':'#8e6fa7','stop-opacity':'.2'}),el('stop',{offset:'1','stop-color':'#8e6fa7','stop-opacity':'0'}));
+  defs.append(bg,shade); svg.append(defs);
+  svg.append(el('rect',{x:1,y:1,width:238,height:218,rx:18,fill:`url(#${uid}-bg)`,stroke:'#725c87','stroke-width':1.4}));
+  const decor=el('g',{'aria-hidden':'true'});
+  decor.append(el('circle',{cx:207,cy:42,r:18,fill:'#cab8ea',opacity:'.1'}),el('path',{d:'M209 27a16 16 0 1 0 14 24 15 15 0 0 1-14-24',fill:'#e3d5ff',opacity:'.72'}));
+  [[25,48],[45,35],[185,77],[216,91],[32,105],[211,130]].forEach(([x,y],i)=>decor.append(el('circle',{cx:x,cy:y,r:i%2?1.1:1.5,fill:'#c8a5f2',opacity:'.65'})));
+  svg.append(decor);
+  const heading=el('text',{x:13,y:19,fill:'#f5edff','font-size':9.2,'font-family':'system-ui, sans-serif','font-weight':700}); heading.textContent=title; svg.append(heading);
+  const env=el('g',{'aria-hidden':'true'});
+  const mats=new Set(['balletsidelegraise','singlelegbridgealternating','balletsideextension','quadrupedbentkickback','quadrupedstraightkickback','quadrupedkneedrive','quadrupedsidepulse','bandedsidelegraise','bandedglutebridge','bandedquadrupedkickback','bandedseatedkneeextension','deadbug','hyperextension','bottomleglift','backbowpulls','clamshell','flutterkicks','proney','sidelift','floorpress','pronecurl','pronerow','kneerock','bridge','catcow','childpose','slidercurl','forearmkneelifts','heeltaps','bridgehold','bridgemarches','supinearmleg','kneelsideextend','weighteddeadbug','dumbbellpullover','cobrastretch','donkeysidekick','bridgeheellift','frogleglift','modifiedplank','reverseplank','seatedhipflexor','seatedbandoverhead','kneelingbandpullapart','kneelingbandalternatereach']);
+  if(mats.has(id)) env.append(el('rect',{x:28,y:178,width:184,height:10,rx:5,fill:'#30243d',stroke:'#9b82ad','stroke-width':1.1}),el('path',{d:'M36 181H204',stroke:'#d5c0e2','stroke-width':.8,opacity:'.45'}));
+  if(id==='wallpushup') env.append(el('path',{d:'M43 57V187M48 61V185M40 187H61',fill:'none',stroke:'#a58eaf','stroke-width':3.5,'stroke-linecap':'round'}));
+  if(id==='boxalternategleg') env.append(el('rect',{x:39,y:151,width:72,height:32,rx:4,fill:'#34263f',stroke:'#bd9dcc','stroke-width':2}),el('path',{d:'M43 154H107M48 183V187M102 183V187',stroke:'#dfc9e7','stroke-width':2}));
+  const heelSliders=[];
+  if(id==='slidercurl'){
+    for(let i=0;i<2;i++){
+      const g=el('g',{'aria-hidden':'true'});
+      g.append(el('ellipse',{cx:0,cy:0,rx:7,ry:3.2,fill:'#34253f',stroke:'#f0c4e2','stroke-width':1.5}),el('path',{d:'M-4 0H4',fill:'none',stroke:'#fff0ff','stroke-width':1,'stroke-linecap':'round',opacity:'.85'}));
+      env.append(g);heelSliders.push(g);
+    }
+  }
+  let cable=null,handle=null;
+  if(id==='pulldown'){
+    env.append(el('path'
