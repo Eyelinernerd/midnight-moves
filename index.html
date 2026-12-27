@@ -9,9 +9,15 @@
 (async () => {
   try {
 
-    // Immutable release directory: older service workers cannot satisfy these paths with legacy chunks.
-    const chunkRelease = "mm-20261224-band-y2k-3";
-    const urls = Array.from({length:28}, (_, i) => `app-chunks/releases/${chunkRelease}/workout-tidy-${String(i).padStart(2, "0")}.txt`);
+    // Reuse untouched immutable chunks; modified chunks use new release paths.
+    const chunkRelease = "mm-20261227-equipment-unified-1";
+    const previousRelease = "mm-20261224-band-y2k-3";
+    const changed = new Set([0, 2, 7, 9, 24]);
+    const urls = Array.from({length:28}, (_, i) => {
+      const name = `workout-tidy-${String(i).padStart(2, "0")}`;
+      const base = `app-chunks/releases/${changed.has(i) ? chunkRelease : previousRelease}/${name}`;
+      return i === 7 || i === 24 ? [`${base}-a.txt`, `${base}-b.txt`] : [`${base}.txt`];
+    }).flat();
 
     const pieces = await Promise.all(urls.map(async url => { const r = await fetch(url); if (!r.ok) throw new Error("Workout app could not load"); return r.text(); }));
     const script = document.createElement("script"); script.textContent = pieces.join(""); document.body.appendChild(script);
